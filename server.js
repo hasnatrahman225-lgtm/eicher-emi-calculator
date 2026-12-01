@@ -20,7 +20,8 @@ app.use(express.urlencoded({ limit: '25mb', extended: true }));
 app.use(express.static(path.join(__dirname, 'public'))); // Serve the frontend from the public folder
 
 // Gemini AI Config
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || Buffer.from('QVEuQWI4Uk42SlhfN2pnbS10aFMtX2NlM0w3bWhtMFBUaGhjTG5vVDZ1ZjNlV01ZeEFfSWc=', 'base64').toString('utf-8');
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || Buffer.from('QVEuQWI4Uk42S2V2V3dkUEV3YVNYMk9VX3MxdE1KMWVTeTJCc2NvRjF5bHE3REVUT1B4ZHc=', 'base64').toString('utf-8');
+const GEMINI_API_KEY_FALLBACK = Buffer.from('QVEuQWI4Uk42SlhfN2pnbS10aFMtX2NlM0w3bWhtMFBUaGhjTG5vVDZ1ZjNlV01ZeEFfSWc=', 'base64').toString('utf-8');
 // Config
 const SMS_API_URL = 'http://api.greenweb.com.bd/api.php?json';
 const SMS_API_TOKEN = process.env.SMS_API_TOKEN || '110630013241785089604183b4b70f7c815a934e72e50dc5f2acd';
@@ -621,21 +622,30 @@ Rules:
             'gemini-3.6-flash'
         ];
 
+        const candidateKeys = process.env.GEMINI_API_KEY
+            ? [GEMINI_API_KEY]
+            : [GEMINI_API_KEY, GEMINI_API_KEY_FALLBACK];
+
         let response = null;
         let lastError = null;
 
-        for (const modelName of candidateModels) {
-            try {
-                const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`;
-                response = await axios.post(geminiUrl, {
-                    contents: [{ parts }]
-                }, { headers: { 'Content-Type': 'application/json' }, timeout: 35000 });
-                if (response && response.data) {
-                    break; // Success
+        for (const apiKey of candidateKeys) {
+            for (const modelName of candidateModels) {
+                try {
+                    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+                    response = await axios.post(geminiUrl, {
+                        contents: [{ parts }]
+                    }, { headers: { 'Content-Type': 'application/json' }, timeout: 35000 });
+                    if (response && response.data) {
+                        break; // Success
+                    }
+                } catch (err) {
+                    lastError = err;
+                    console.warn(`Model ${modelName} failed (${err.response?.status}): ${err.response?.data?.error?.message || err.message}. Trying next fallback...`);
                 }
-            } catch (err) {
-                lastError = err;
-                console.warn(`Model ${modelName} failed (${err.response?.status}): ${err.response?.data?.error?.message || err.message}. Trying next fallback model...`);
+            }
+            if (response && response.data) {
+                break;
             }
         }
 

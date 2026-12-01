@@ -772,6 +772,25 @@
         body.printing-buyer-form .buyer-form-content {
             font-size: 13.5px !important;
             line-height: 1.25 !important;
+            font-weight: 700 !important;
+            color: #000000 !important;
+        }
+
+        body.printing-buyer-form .buyer-form-content,
+        body.printing-buyer-form .buyer-form-content *,
+        body.printing-buyer-form .buyer-form-content input,
+        body.printing-buyer-form .buyer-form-content textarea,
+        body.printing-buyer-form .buyer-form-content select {
+            font-weight: 700 !important;
+            color: #000000 !important;
+            opacity: 1 !important;
+            text-shadow: none !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body.printing-buyer-form #bfVerifiedBadge {
+            color: #16a34a !important;
         }
 
         /* NID Card containers in print */
@@ -1297,7 +1316,7 @@
 
             <div class="form-group" id="gracePeriodGroup" style="display: block;">
                 <label for="firstEmiDays">Grace Period (Days) <span style="color: #ef4444; font-weight: bold;">*</span></label>
-                <input type="number" id="firstEmiDays" placeholder="Days (যেমন: 30, 45, 60)" min="0" oninput="calculate()">
+                <input type="number" id="firstEmiDays" placeholder="Days (যেমন: 30, 45, 60)" min="0" oninput="handleGracePeriodInput()">
             </div>
 
             <button class="primary-btn" onclick="calculate()">Calculate Package</button>
@@ -2192,6 +2211,30 @@
         return parseFloat(num).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
     }
 
+    function clearCalculationResults() {
+        globalCalcData = {};
+        const resultsEl = document.getElementById("results");
+        if (resultsEl) resultsEl.style.display = "none";
+        const resTotal = document.getElementById("resTotalPrice");
+        if (resTotal) resTotal.innerText = "";
+        const resEmi = document.getElementById("resEmi");
+        if (resEmi) resEmi.innerHTML = "";
+        const resInterest = document.getElementById("resInterest");
+        if (resInterest) resInterest.innerText = "";
+        const explanationEl = document.getElementById("explanation");
+        if (explanationEl) explanationEl.innerHTML = "";
+        const bfBtnContainer = document.getElementById("buyerFormBtnContainer");
+        if (bfBtnContainer) bfBtnContainer.style.display = "none";
+        const btnOffer = document.getElementById("btnGenerateOfferLetter");
+        if (btnOffer) btnOffer.style.display = "none";
+    }
+
+    function handleGracePeriodInput() {
+        // Clear calculation immediately when Grace Period is erased or edited;
+        // user clicks Calculate Package button after entering Grace Period to recalculate.
+        clearCalculationResults();
+    }
+
     function calculate() {
         const price = parseFloat(document.getElementById("price").value);
         let dpAmount = parseFloat(document.getElementById("dpAmount").value);
@@ -2199,7 +2242,7 @@
         const durationInput = document.getElementById("duration").value.trim();
         const months = durationInput ? parseInt(durationInput) : 0;
 
-        if (isNaN(price) || price <= 0) { alert("Please select a valid product model."); return; }
+        if (isNaN(price) || price <= 0) { clearCalculationResults(); alert("Please select a valid product model."); return; }
 
         const data = modelData[price.toString()];
         const applicableCashPrice = getApplicableCashPrice(data) || price;
@@ -2266,7 +2309,7 @@
             return;
         }
 
-        if (isNaN(dpAmount) || dpAmount <= 0) { alert("Please enter a valid downpayment."); return; }
+        if (isNaN(dpAmount) || dpAmount <= 0) { clearCalculationResults(); alert("Please enter a valid downpayment."); return; }
 
         const minDp = (data && data.dp) ? data.dp : 0;
         
@@ -2339,7 +2382,8 @@
         const graceDaysInput = document.getElementById("firstEmiDays");
         const graceDaysRaw = graceDaysInput ? graceDaysInput.value.trim() : "";
         if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0) {
-            alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন (যেমন: ৩০, ৪৫ বা ৬০ দিন)। গ্রেস পিরিয়ড ছাড়া ক্যালকুলেশন সম্পন্ন হবে না।");
+            clearCalculationResults();
+            alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন (যেমন: ৩০, ৪৫ বা ৬০ দিন)। গ্রেস পিরিয়ড ছাড়া ক্যালকুলেশন ও বায়ার ফর্ম জেনারেট হবে না।");
             if (graceDaysInput) graceDaysInput.focus();
             return;
         }
@@ -2835,24 +2879,24 @@
                     <p style="margin: 2px 0; font-size: 12px;">138/1 Tejgaon I/A, Dhaka-1208</p>
                     <h3 style="margin: 4px 0; font-size: 20px; font-weight: bold; text-decoration: underline;">Customer Form</h3>
                 </div>
-                <div id="bfSalesUnitBox" style="width: 275px; flex-shrink: 0; font-size: 13px; text-align: left; padding-top: 2px;">
+                <div id="bfSalesUnitBox" style="width: 280px; flex-shrink: 0; font-size: 13px; text-align: left; padding-top: 2px;">
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Sales Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Sales Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Collection Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Collection Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Delivery Point</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Delivery Point</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Order No</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Order No</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Delivery Date</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Delivery Date</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 105px;">Installment Date</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Installment Date</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                 </div>
             </div>
@@ -3089,7 +3133,10 @@
                         <tr>
                             <td rowspan="2" style="border: 1px solid black; font-weight: bold; text-align: center; vertical-align: middle; width: 14%;">Activity</td>
                             <td colspan="3" style="border: 1px solid black; padding: 4px 6px; font-weight: bold;">
-                                VIP/ Installation by (Name & ID) : <input type="text" class="print-input dotted-input" style="width: 60%;">
+                                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                                    <span style="white-space: nowrap;">VIP/ Installation by (Name & ID) :</span>
+                                    <input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;">
+                                </div>
                             </td>
                         </tr>
                         <!-- Activity Content Row -->
@@ -3117,8 +3164,8 @@
                                             </div>
                                         </td>
                                         <td style="width: 28%; padding: 4px 6px; font-size: 11.5px; vertical-align: middle; line-height: 1.45;">
-                                            <div>Place: <input type="text" class="print-input dotted-input" style="width: 65%;"></div>
-                                            <div style="margin-top: 4px;">Area: <input type="text" class="print-input dotted-input" style="width: 38%;"> Date: <input type="text" class="print-input dotted-input" style="width: 32%;"></div>
+                                            <div style="display: flex; align-items: flex-end; gap: 4px;"><span style="white-space: nowrap;">Place:</span><input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;"></div>
+                                            <div style="display: flex; align-items: flex-end; gap: 4px; margin-top: 4px;"><span style="white-space: nowrap;">Area:</span><input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;"><span style="white-space: nowrap;">Date:</span><input type="text" class="print-input dotted-input" style="width: 55px; min-width: 0; margin-left: 0;"></div>
                                         </td>
                                     </tr>
                                 </table>
@@ -3127,19 +3174,31 @@
                         <!-- Application & Segment Row -->
                         <tr>
                             <td colspan="2" style="border: 1px solid black; padding: 4px 6px;">
-                                <strong>Application & Segment:</strong> <input type="text" class="print-input dotted-input" style="width: 65%;">
+                                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                                    <strong style="white-space: nowrap;">Application & Segment:</strong>
+                                    <input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;">
+                                </div>
                             </td>
                             <td colspan="2" style="border: 1px solid black; padding: 4px 6px;">
-                                <strong>Payload (KG):</strong> <input type="text" class="print-input dotted-input" style="width: 55%;">
+                                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                                    <strong style="white-space: nowrap;">Payload (KG):</strong>
+                                    <input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;">
+                                </div>
                             </td>
                         </tr>
                         <!-- KM Run / Month & Route Row -->
                         <tr>
                             <td colspan="2" style="border: 1px solid black; padding: 4px 6px;">
-                                <strong>KM Run/Month (AVG):</strong> <input type="text" class="print-input dotted-input" style="width: 62%;">
+                                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                                    <strong style="white-space: nowrap;">KM Run/Month (AVG):</strong>
+                                    <input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;">
+                                </div>
                             </td>
                             <td colspan="2" style="border: 1px solid black; padding: 4px 6px;">
-                                <strong>Route:</strong> <input type="text" class="print-input dotted-input" style="width: 75%;">
+                                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                                    <strong style="white-space: nowrap;">Route:</strong>
+                                    <input type="text" class="print-input dotted-input" style="flex: 1; min-width: 0; margin-left: 0;">
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -3345,12 +3404,33 @@
 </div>
 
 <style>
+    #buyerFormModal .buyer-form-content,
+    #buyerFormModal .buyer-form-content *,
+    #buyerFormModal .buyer-form-content input,
+    #buyerFormModal .buyer-form-content textarea,
+    #buyerFormModal .buyer-form-content select {
+        font-weight: 700 !important;
+        color: #000000 !important;
+        text-shadow: none !important;
+        opacity: 1 !important;
+        -webkit-font-smoothing: antialiased;
+    }
+    #buyerFormModal #bfVerifiedBadge {
+        color: #16a34a !important;
+    }
+    #buyerFormModal .print-input::placeholder {
+        color: #334155 !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+    }
     .form-row { display: flex; align-items: flex-end; margin-bottom: 6.5px; }
     .print-input { 
         border: none; 
         background: transparent; 
         font-family: inherit; 
         font-size: 13px;
+        font-weight: 700;
+        color: #000000;
         outline: none;
         padding: 2px 4px;
         margin: 0;
@@ -3678,8 +3758,19 @@
     function openBuyerForm() {
         try {
             if (!globalCalcData || !globalCalcData.price) {
+                clearCalculationResults();
                 alert("Please calculate the package first.");
                 return;
+            }
+            if (globalCalcData.months && globalCalcData.months > 0) {
+                const graceDaysInput = document.getElementById("firstEmiDays");
+                const graceDaysRaw = graceDaysInput ? graceDaysInput.value.trim() : "";
+                if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0) {
+                    clearCalculationResults();
+                    alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন। গ্রেস পিরিয়ড ছাড়া বায়ার ফর্ম জেনারেট হবে না।");
+                    if (graceDaysInput) graceDaysInput.focus();
+                    return;
+                }
             }
             const modelSelect = document.getElementById("model");
             let modelName = "";
