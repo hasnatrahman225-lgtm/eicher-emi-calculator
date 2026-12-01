@@ -1263,6 +1263,26 @@
                 <input type="number" id="duration" placeholder="e.g. 24">
             </div>
 
+            <div class="form-group" id="earlyClosureGroup" style="display: none; background: #f0fdf4; border: 1.5px solid #16a34a; border-radius: 8px; padding: 10px 12px; margin-top: 10px; margin-bottom: 5px;">
+                <label style="font-size: 13.5px; font-weight: bold; color: #166534; margin-bottom: 6px; display: block;">
+                    ⚡ ৬০ মাস আর্লি ক্লোজিং পলিসি (৮% স্পেশাল রেট):
+                </label>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 500;">
+                        <input type="radio" name="earlyClosureOption" value="none" id="ecNone" checked onchange="calculate()" style="width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer;">
+                        <span>রেগুলার ৬০ মাসের প্যাকেজ (১৩.৭৫%)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 600;">
+                        <input type="radio" name="earlyClosureOption" value="24" id="ec24" onchange="calculate()" style="width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer;">
+                        <span>☑️ ২৪ মাসে ক্লোজ করতে চায় (স্পেশাল ৮% পলিসি)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 600;">
+                        <input type="radio" name="earlyClosureOption" value="29" id="ec29" onchange="calculate()" style="width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer;">
+                        <span>☑️ ২৯ মাসে ক্লোজ করতে চায় (স্পেশাল ৮% পলিসি)</span>
+                    </label>
+                </div>
+            </div>
+
             <div class="form-group" id="cashEmiGroup" style="display: none; background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 8px; padding: 8px 12px; margin-top: 15px; margin-bottom: 5px;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; color: #065f46; font-weight: bold; font-size: 13.5px;">
                     <input type="checkbox" id="isCashEmiMode" onchange="toggleCashEmiMode()" style="width: 18px; height: 18px; accent-color: #059669; cursor: pointer;">
@@ -1276,8 +1296,8 @@
             </div>
 
             <div class="form-group" id="gracePeriodGroup" style="display: block;">
-                <label for="firstEmiDays">Grace Period (Days)</label>
-                <input type="number" id="firstEmiDays" placeholder="Days (e.g. 30, 45, 60)" min="0" oninput="calculate()">
+                <label for="firstEmiDays">Grace Period (Days) <span style="color: #ef4444; font-weight: bold;">*</span></label>
+                <input type="number" id="firstEmiDays" placeholder="Days (যেমন: 30, 45, 60)" min="0" oninput="calculate()">
             </div>
 
             <button class="primary-btn" onclick="calculate()">Calculate Package</button>
@@ -2056,10 +2076,20 @@
         const months = parseInt(document.getElementById("duration").value);
         
         let requiredRate = 5;
-        if (months >= 60) requiredRate = 13.75;
-        else if (months > 35) requiredRate = 13;
+        if (months >= 36) requiredRate = 13.75;
         else if (months > 29) requiredRate = 10;
         else if (months > 24) requiredRate = 7;
+
+        const ecGrp = document.getElementById("earlyClosureGroup");
+        if (ecGrp) {
+            if (months === 60) {
+                ecGrp.style.display = "block";
+            } else {
+                ecGrp.style.display = "none";
+                const ecNone = document.getElementById("ecNone");
+                if (ecNone) ecNone.checked = true;
+            }
+        }
         
         if (isCustomEmiEntered) {
             let currentInterest = parseFloat(interestInput.value);
@@ -2108,7 +2138,12 @@
         }
     }
 
-    document.getElementById("duration").addEventListener("input", autoUpdateInterest);
+    document.getElementById("duration").addEventListener("input", (e) => {
+        autoUpdateInterest(e);
+        if (document.getElementById("results").style.display !== "none") {
+            calculate();
+        }
+    });
     document.getElementById("price").addEventListener("change", autoUpdateInterest);
     document.getElementById("dpAmount").addEventListener("input", autoUpdateInterest);
     document.getElementById("interest").addEventListener("input", (e) => {
@@ -2285,8 +2320,7 @@
             }
         } else {
             let requiredRate = 5;
-            if (months >= 60) requiredRate = 13.75;
-            else if (months > 35) requiredRate = 13;
+            if (months >= 36) requiredRate = 13.75;
             else if (months > 29) requiredRate = 10;
             else if (months > 24) requiredRate = 7;
             
@@ -2301,26 +2335,21 @@
             effectiveInterestRate = interestRate;
         }
 
-        // First Installment Delay / Grace Period & Gestation Profit (Open for ALL users, 1st 30 days free)
+        // First Installment Delay / Grace Period & Gestation Profit (Mandatory)
         const graceDaysInput = document.getElementById("firstEmiDays");
-        let graceDays = 0;
+        const graceDaysRaw = graceDaysInput ? graceDaysInput.value.trim() : "";
+        if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0) {
+            alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন (যেমন: ৩০, ৪৫ বা ৬০ দিন)। গ্রেস পিরিয়ড ছাড়া ক্যালকুলেশন সম্পন্ন হবে না।");
+            if (graceDaysInput) graceDaysInput.focus();
+            return;
+        }
+        const graceDays = parseFloat(graceDaysRaw);
         let graceProfit = 0;
-        let chargeableGraceDays = 0;
-        let isGraceApplied = false;
+        let chargeableGraceDays = Math.max(0, graceDays - 30);
+        let isGraceApplied = true;
 
-        if (graceDaysInput && graceDaysInput.value.trim() !== "") {
-            const parsedDays = parseFloat(graceDaysInput.value.trim());
-            if (!isNaN(parsedDays) && parsedDays > 0) {
-                graceDays = parsedDays;
-                isGraceApplied = true;
-                // First 30 days are free. Any days beyond 30 are chargeable.
-                chargeableGraceDays = Math.max(0, graceDays - 30);
-                if (chargeableGraceDays > 0) {
-                    graceProfit = Math.round((totalLoan * effectiveInterestRate * (chargeableGraceDays / 365)) / 100);
-                } else {
-                    graceProfit = 0;
-                }
-            }
+        if (chargeableGraceDays > 0) {
+            graceProfit = Math.round((totalLoan * effectiveInterestRate * (chargeableGraceDays / 365)) / 100);
         }
 
         let standardInterest = (totalLoan * effectiveInterestRate * (months / 12)) / 100;
@@ -2417,6 +2446,30 @@
             }
         }
 
+        // 60-Month Special Early Closure Calculation (24M / 29M @ 8% Flat Profit)
+        const earlyClosure = (months === 60) ? (document.querySelector('input[name="earlyClosureOption"]:checked')?.value || "none") : "none";
+        const isEarlyClosure = (months === 60 && (earlyClosure === "24" || earlyClosure === "29"));
+        let ecMonths = earlyClosure === "24" ? 24 : (earlyClosure === "29" ? 29 : 0);
+        
+        let ecGraceProfit = 0;
+        if (chargeableGraceDays > 0) {
+            ecGraceProfit = Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100);
+        }
+        let ecStandardInterest = ecMonths > 0 ? (totalLoan * 0.08 * (ecMonths / 12)) : 0;
+        let ecTotalInterest = ecStandardInterest + ecGraceProfit;
+        let ecTotalPrice = ecMonths > 0 ? (Math.round((baseVehiclePrice + ecTotalInterest) / 1000) * 1000) : 0;
+        let ecRebate = ecTotalPrice > 0 ? Math.max(0, totalPrice - ecTotalPrice) : 0;
+        
+        let ecFinalMonthEmi = 0;
+        if (isEarlyClosure) {
+            const regAdd = (selectedRegOption === 'emi' || selectedRegOption === 'last_emi') ? regCost : 0;
+            const totalPayableInst = (ecTotalPrice - dpAmount) + (ecMonths * 500) + regAdd;
+            const amountPaidAlready = effectiveEmi * (ecMonths - 1);
+            ecFinalMonthEmi = Math.max(0, Math.round(totalPayableInst - amountPaidAlready));
+            
+            emiDisplayText = `${formatCurrency(effectiveEmi)} <span style="font-size:14px; display:block; margin-top:4px;">(1 to ${ecMonths-1} months)</span><div style="font-size:18px; margin-top:8px; border-top:1px solid rgba(255,255,255,0.3); padding-top:4px;">${formatCurrency(ecFinalMonthEmi)} <span style="font-size:14px;">(${ecMonths}th month closing)</span></div>`;
+        }
+
         let creditPriceExcel = 0;
         let baseStandardLabel = "29 Months Standard CP";
         if (data) {
@@ -2426,15 +2479,18 @@
 
         const base29CreditPrice = creditPriceExcel > 0 ? creditPriceExcel : totalPrice;
         const isPriceAbove29 = (creditPriceExcel > 0 && totalPrice > creditPriceExcel);
-        const isPriceChanged = isCustomEmi || isPriceAbove29 || (months > 29);
+        const isPriceChanged = isCustomEmi || isPriceAbove29 || (months > 29) || isEarlyClosure;
         const approvedStandardCreditPrice = isPriceChanged 
-            ? totalPrice 
+            ? (isEarlyClosure ? ecTotalPrice : totalPrice) 
             : base29CreditPrice;
         const deviation = totalPrice - base29CreditPrice;
         const diffPerMonth = months > 0 ? Math.round(Math.abs(deviation) / months) : 0;
         let deviationNote = "";
         let deviationEmiNote = "Includes Tk. 500 VTS";
-        if (isCustomEmi) {
+        if (isEarlyClosure) {
+            deviationNote = `60M Deal with ${ecMonths}M Early Closure (@ 8% Profit)`;
+            deviationEmiNote = `Includes Tk. 500 VTS`;
+        } else if (isCustomEmi) {
             deviationNote = `Custom EMI Package (${months} Months @ ${effectiveInterestRate}% Flat Profit)`;
             deviationEmiNote = `Custom EMI: Tk. ${formatNumberOnly(customEmi)}/Mo`;
         } else if (months > 29) {
@@ -2475,6 +2531,48 @@
                     </span>
                 </div>
             `;
+        } else if (months === 60) {
+            const ec24Grace = chargeableGraceDays > 0 ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
+            const ec24Price = Math.round((baseVehiclePrice + (totalLoan * 0.08 * 2) + ec24Grace) / 1000) * 1000;
+            const ec24Rebate = Math.max(0, totalPrice - ec24Price);
+            const regAdd = (selectedRegOption === 'emi' || selectedRegOption === 'last_emi') ? regCost : 0;
+            const ec24LastEmi = Math.max(0, Math.round(((ec24Price - dpAmount) + (24 * 500) + regAdd) - (effectiveEmi * 23)));
+
+            const ec29Grace = chargeableGraceDays > 0 ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
+            const ec29Price = Math.round((baseVehiclePrice + (totalLoan * 0.08 * (29 / 12)) + ec29Grace) / 1000) * 1000;
+            const ec29Rebate = Math.max(0, totalPrice - ec29Price);
+            const ec29LastEmi = Math.max(0, Math.round(((ec29Price - dpAmount) + (29 * 500) + regAdd) - (effectiveEmi * 28)));
+
+            if (isEarlyClosure) {
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#14532d; font-size:15px;">
+                        <strong>✨ ৬০ মাসের বিশেষ আর্লি ক্লোজিং পলিসি (${ecMonths} মাস @ ৮% প্রফিট):</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
+                            • ৬০ মাসের মূল রেগুলার প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> | রেগুলার কিস্তি: <strong>${formatCurrency(effectiveEmi)}/মাস</strong><br>
+                            • <strong>${ecMonths} মাসে স্পেশাল ৮% পলিসিতে অনুমোদিত দাম: <strong>${formatCurrency(ecTotalPrice)}</strong> টাকা</strong><br>
+                            • কাস্টমার মোট রিবেট / ছাড় পাবে: <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
+                            • ১ থেকে ${ecMonths-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
+                            • <strong>${ecMonths}তম (শেষ) মাসের ফাইনাল ক্লোজিং কিস্তি: <strong>${formatCurrency(ecFinalMonthEmi)}</strong> টাকা</strong><br>
+                            • <em>কাস্টমার প্রতি মাসে ৬০ মাসের রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে রিবেট বাদে বাকি সমুদয় টাকা একবারে পরিশোধ করে লোন ক্লোজ করতে পারবে। বায়ার ফর্মে ${ecMonths} মাসের প্রাইস ও কিস্তি সেটেলমেন্ট নোট প্রদর্শিত হবে।</em>
+                        </span>
+                    </div>
+                `;
+            } else {
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1e40af; font-size:15px;">
+                        <strong>✨ ৬০ মাসের রেগুলার ক্রেডিট প্যাকেজ (১৩.৭৫% মুনাফা):</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
+                            • ৬০ মাসের মোট অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> টাকা<br>
+                            • মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
+                            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #93c5fd; font-size:13px; color:#1e3a8a;">
+                                💡 <strong>আর্লি ক্লোজিং অপশন প্রিভিউ (স্পেশাল ৮% পলিসি):</strong><br>
+                                • <strong>২৪ মাসে ক্লোজ করলে:</strong> অনুমোদিত দাম <strong>${formatCurrency(ec24Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
+                                • <strong>২৯ মাসে ক্লোজ করলে:</strong> অনুমোদিত দাম <strong>${formatCurrency(ec29Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
+                            </div>
+                        </span>
+                    </div>
+                `;
+            }
         } else if (isPriceAbove29 || months > 29) {
             const diff = (creditPriceExcel > 0 && totalPrice > creditPriceExcel) ? (totalPrice - creditPriceExcel) : 0;
             comparisonHTML = `
@@ -2562,24 +2660,11 @@
             `;
         }
 
-        // Add Grace Period Note in Explanation HTML (Shortened & Compact)
+        // Add Grace Period Note in Explanation HTML (Confidential - Delivery timeline only)
         if (isGraceApplied && graceDays > 0) {
-            let graceChargeText = "";
-            if (chargeableGraceDays > 0) {
-                graceChargeText = `Tk. ${formatCurrency(graceProfit)} প্রাইসের সাথে যোগ করা হয়েছে।`;
-            } else {
-                graceChargeText = `Tk. 0`;
-            }
-
             explanationHTML += `
-                <div style="margin-top:10px; padding:10px 14px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#14532d; font-size:14px;">
-                    <div style="font-size:14.5px; font-weight:bold; color:#15803d; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
-                        <span>⏳ ১ম কিস্তির সময়কাল (${graceDays} দিন পর):</span>
-                    </div>
-                    <div style="font-size:13px; font-weight:normal; line-height:1.6; color:#166534;">
-                        • <strong>১ম কিস্তি শুরু হবে:</strong> গাড়ি ডেলিভারির <strong>${graceDays} দিন পর</strong>।<br>
-                        • <strong>গ্রেস প্রফিট চার্জ:</strong> ${graceChargeText}
-                    </div>
+                <div style="margin-top:10px; padding:8px 12px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; color:#14532d; font-size:13.5px;">
+                    ⏳ <strong>১ম কিস্তির সময়কাল:</strong> গাড়ি ডেলিভারির <strong>${graceDays} দিন পর</strong> ১ম কিস্তি শুরু হবে।
                 </div>
             `;
         }
@@ -2587,11 +2672,11 @@
         document.getElementById("results").style.display = "block";
         const resPriceTitle = document.querySelector("#results .result-card:nth-child(1) h4");
         if (resPriceTitle) {
-            resPriceTitle.innerText = isCashEmi ? "Negotiation Price" : "Total Price";
+            resPriceTitle.innerText = (isCashEmi || isEarlyClosure) ? "Negotiation Price" : "Total Price";
         }
-        document.getElementById("resTotalPrice").innerText = formatCurrency(totalPrice);
+        document.getElementById("resTotalPrice").innerText = formatCurrency(isEarlyClosure ? ecTotalPrice : totalPrice);
         document.getElementById("resEmi").innerHTML = emiDisplayText;
-        document.getElementById("resInterest").innerText = formatCurrency(totalInterest);
+        document.getElementById("resInterest").innerText = formatCurrency(isEarlyClosure ? ecTotalInterest : totalInterest);
         document.getElementById("explanation").innerHTML = explanationHTML;
         
         document.getElementById("buyerFormBtnContainer").style.display = "flex";
@@ -2601,16 +2686,16 @@
         }
         globalCalcData = {
             isCashEmi: isCashEmi,
-            offerPrice: isCashEmi ? baseVehiclePrice : base29CreditPrice,
-            negotiationPrice: totalPrice,
+            offerPrice: isCashEmi ? baseVehiclePrice : (isEarlyClosure ? totalPrice : base29CreditPrice),
+            negotiationPrice: isEarlyClosure ? ecTotalPrice : totalPrice,
             price: isCashEmi ? baseVehiclePrice : price,
             cashPrice: applicableCashPrice,
             base29Price: isCashEmi ? baseVehiclePrice : base29CreditPrice,
             standardCreditPrice: isCashEmi ? baseVehiclePrice : base29CreditPrice,
-            calculatedTotalPrice: totalPrice,
-            totalInterest: totalInterest,
+            calculatedTotalPrice: isEarlyClosure ? ecTotalPrice : totalPrice,
+            totalInterest: isEarlyClosure ? ecTotalInterest : totalInterest,
             totalPrice: totalPrice,
-            isPriceChanged: isPriceChanged || isCashEmi,
+            isPriceChanged: isPriceChanged || isCashEmi || isEarlyClosure,
             dpAmount: dpAmount,
             months: months,
             emi: emi,
@@ -2618,6 +2703,14 @@
             customEmi: customEmi,
             effectiveInterestRate: effectiveInterestRate,
             finalMonthEmi: finalMonthEmi,
+            isEarlyClosure: isEarlyClosure,
+            earlyClosure: earlyClosure,
+            ecMonths: ecMonths,
+            ecTotalPrice: ecTotalPrice,
+            ecTotalInterest: ecTotalInterest,
+            ecRebate: ecRebate,
+            ecFinalMonthEmi: ecFinalMonthEmi,
+            effectiveEmi_60M: effectiveEmi,
             selectedRegOption: selectedRegOption,
             regCost: regCost,
             processingFee: processingFee,
@@ -3460,6 +3553,13 @@
                 setVal("bfFinalTotal", formatCurrency(negPrice));
                 setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
                 setVal("bfOutstanding", formatCurrency(negPrice - globalCalcData.dpAmount));
+            } else if (globalCalcData.isEarlyClosure) {
+                const regular60Price = globalCalcData.totalPrice;
+                const finalEarlyPrice = globalCalcData.ecTotalPrice;
+                setVal("bfCompanyTotal", formatCurrency(regular60Price));
+                setVal("bfFinalTotal", formatCurrency(finalEarlyPrice));
+                setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
+                setVal("bfOutstanding", formatCurrency(finalEarlyPrice - globalCalcData.dpAmount));
             } else {
                 const base29 = globalCalcData.base29Price || globalCalcData.standardCreditPrice || globalCalcData.totalPrice;
                 const isPriceChanged = globalCalcData.isPriceChanged || globalCalcData.isCustomEmi || (globalCalcData.totalPrice > base29) || (globalCalcData.months > 29);
@@ -3484,9 +3584,11 @@
             let remarksNoteRow1 = "Includes Tk. 500 VTS/Mo";
             const pkgRow1Text = globalCalcData.isCashEmi
                 ? `Cash EMI Package (${globalCalcData.months} Months @ 13.75% Flat Profit)`
-                : (globalCalcData.isCustomEmi 
-                    ? `Custom EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 8}% Flat Profit)`
-                    : (globalCalcData.deviationNote || "Standard 29M Package Deal (No Price Adjustment)"));
+                : (globalCalcData.isEarlyClosure
+                    ? `60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause (@ 8% Profit)`
+                    : (globalCalcData.isCustomEmi 
+                        ? `Custom EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 8}% Flat Profit)`
+                        : (globalCalcData.deviationNote || "Standard 29M Package Deal (No Price Adjustment)")));
             
             if (globalCalcData.selectedRegOption === 'emi' && globalCalcData.regCost > 0) {
                 const regPerMo = globalCalcData.months > 0 ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
@@ -3500,6 +3602,13 @@
                 setVal("bfVtsNote", remarksNoteRow1);
                 setVal("bfPkgRow2", `Offer Price (Cash): Tk. ${formatNumberOnly(globalCalcData.offerPrice || globalCalcData.cashPrice)} | Neg. Price: Tk. ${formatNumberOnly(globalCalcData.negotiationPrice || globalCalcData.totalPrice)}`);
                 setVal("bfFinalEmiNote", globalCalcData.regPkgNote2 || "");
+            } else if (globalCalcData.isEarlyClosure) {
+                setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi_60M));
+                setVal("bfEmiMonths", "1 to " + (globalCalcData.ecMonths - 1) + " Months");
+                setVal("bfPkgRow1", pkgRow1Text);
+                setVal("bfVtsNote", `Total Rebate from 60M: -Tk. ${formatNumberOnly(globalCalcData.ecRebate)} (Includes Tk. 500 VTS/Mo)`);
+                setVal("bfPkgRow2", `Last (${globalCalcData.ecMonths}th) Settlement Installment: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
+                setVal("bfFinalEmiNote", `Regular Monthly Installment (1 to ${globalCalcData.ecMonths - 1}M): ${formatCurrency(globalCalcData.effectiveEmi_60M)}`);
             } else if (globalCalcData.isCustomEmi) {
                 const regPerMonth = globalCalcData.selectedRegOption === 'emi' ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
                 setVal("bfEmi", formatCurrency(globalCalcData.customEmi + regPerMonth));
@@ -3525,7 +3634,7 @@
             }
 
             if (globalCalcData.isGraceApplied && globalCalcData.graceDays > 0) {
-                if (!globalCalcData.isCustomEmi && globalCalcData.selectedRegOption !== 'last_emi') {
+                if (!globalCalcData.isCustomEmi && !globalCalcData.isEarlyClosure && globalCalcData.selectedRegOption !== 'last_emi') {
                     setVal("bfEmiMonths", (globalCalcData.months || "") + " Months");
                 }
                 const graceNoteEng = `1st Installment starts: ${globalCalcData.graceDays} days after delivery`;
