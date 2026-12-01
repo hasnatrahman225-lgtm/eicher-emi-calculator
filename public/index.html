@@ -1220,7 +1220,7 @@
                     <option value="" disabled selected>-- Select a Model --</option>
                     <option value="2450000">PRO 1049 CBC (2815)</option>
                     <option value="2500000">PRO 1050 (3350) CT</option>
-                    <option value="2525000">PRO 1055 (2815) CT </option>
+                    <option value="2525000">PRO 1055 (2815) CT</option>
                     <option value="2550000">PRO 2055 (2815)</option>
                     <option value="2980000">PRO 1075 (3515)</option>
                     <option value="2990000">PRO 1075 AB (3765)</option>
@@ -1243,6 +1243,25 @@
                 </select>
             </div>
 
+            <div class="form-group" id="packageGroup" style="display: none;">
+                <label for="packageSelect">Select Package</label>
+                <select id="packageSelect" onchange="onPackageChange()">
+                    <option value="" disabled selected>-- Select a Package --</option>
+                    <option value="regular_60">1. Regular EMI (60 Months)</option>
+                    <option value="conditional_60">2. Conditional EMI (60/24/29)</option>
+                    <option value="short_35">3. Short-Term Credit (35 Months)</option>
+                    <option value="short_29">4. Short-Term Credit (29 Months)</option>
+                    <option value="short_24">5. Short-Term Credit (24 Months)</option>
+                    <option value="cash_emi_12">6. Cash EMI (12 Months)</option>
+                    <option value="cash">7. Cash</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="packageBasePriceGroup" style="display: none;">
+                <label for="packageBasePrice" id="packageBasePriceLabel">Selected Package Price - Tk.</label>
+                <input type="text" id="packageBasePrice" placeholder="Select model & package" readonly style="background-color: #f1f5f9; cursor: not-allowed; color: #0f766e; font-weight: bold;">
+            </div>
+
             <div class="form-group" id="priceGroup" style="display: none;">
                 <label for="price">Credit Price (MRP) - Tk.</label>
                 <input type="number" id="price" placeholder="Select model" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
@@ -1258,7 +1277,7 @@
                 <input type="text" id="cashPrice" placeholder="Select model" readonly style="background-color: #f1f5f9; cursor: not-allowed; color: #059669; font-weight: bold;">
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="dpGroup">
                 <label>Downpayment</label>
                 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px;">
                     <div style="min-width: 0;">
@@ -1277,14 +1296,14 @@
                 <input type="number" id="interest" placeholder="e.g. 5" step="any">
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="durationGroup">
                 <label for="duration">Installment Period (Months)</label>
                 <input type="number" id="duration" placeholder="e.g. 24">
             </div>
 
             <div class="form-group" id="earlyClosureGroup" style="display: none; background: #f0fdf4; border: 1.5px solid #16a34a; border-radius: 8px; padding: 10px 12px; margin-top: 10px; margin-bottom: 5px;">
                 <label style="font-size: 13.5px; font-weight: bold; color: #166534; margin-bottom: 6px; display: block;">
-                    ⚡ ৬০ মাস আর্লি ক্লোজিং পলিসি (৮% স্পেশাল রেট):
+                    ⚡ কন্ডিশনাল আর্লি ক্লোজিং পলিসি (৮% স্পেশাল রেট + ১০,০০০ টাকা):
                 </label>
                 <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 500;">
@@ -1293,11 +1312,11 @@
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 600;">
                         <input type="radio" name="earlyClosureOption" value="24" id="ec24" onchange="calculate()" style="width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer;">
-                        <span>☑️ ২৪ মাসে ক্লোজ করতে চায় (স্পেশাল ৮% পলিসি)</span>
+                        <span>☑️ ২৪ মাসে ক্লোজ (৮% পলিসি) <strong id="ec24AmountPreview" style="color: #047857;"></strong></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 600;">
                         <input type="radio" name="earlyClosureOption" value="29" id="ec29" onchange="calculate()" style="width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer;">
-                        <span>☑️ ২৯ মাসে ক্লোজ করতে চায় (স্পেশাল ৮% পলিসি)</span>
+                        <span>☑️ ২৯ মাসে ক্লোজ (৮% পলিসি) <strong id="ec29AmountPreview" style="color: #047857;"></strong></span>
                     </label>
                 </div>
             </div>
@@ -1309,17 +1328,27 @@
                 </label>
             </div>
 
+            <div class="form-group" id="regTypeGroup" style="display: none;">
+                <label for="calcRegType">Registration & Insurance Type</label>
+                <select id="calcRegType" onchange="onCalcRegTypeChange()">
+                    <option value="commercial_covered">Commercial Covered</option>
+                    <option value="commercial_open">Commercial Open</option>
+                    <option value="private_covered">Private Covered</option>
+                    <option value="private_open">Private Open</option>
+                </select>
+            </div>
+
             <div class="form-group" id="customEmiGroup" style="display: none;">
                 <label for="customEmi">Custom EMI (Optional)</label>
                 <input type="number" id="customEmi" placeholder="Fixed Monthly Tk.">
             </div>
 
             <div class="form-group" id="gracePeriodGroup" style="display: block;">
-                <label for="firstEmiDays">Grace Period (Days) <span style="color: #ef4444; font-weight: bold;">*</span></label>
-                <input type="number" id="firstEmiDays" placeholder="Days (যেমন: 30, 45, 60)" min="0" oninput="handleGracePeriodInput()">
+                <label for="firstEmiDays" id="gracePeriodLabel">First EMI After Date (Days) <span style="color: #ef4444; font-weight: bold;">*</span></label>
+                <input type="number" id="firstEmiDays" placeholder="Days (সর্বোচ্চ 60 দিন, যেমন: 30, 45, 60)" min="0" max="60" oninput="handleGracePeriodInput()">
             </div>
 
-            <button class="primary-btn" onclick="calculate()">Calculate Package</button>
+            <button class="primary-btn" id="btnCalculatePackage" onclick="calculate()">Calculate Package</button>
         </div>
 
         <div class="summary-section">
@@ -1563,20 +1592,59 @@
         }
         document.getElementById("displayRole").innerText = displayGreeting;
 
-        // Credit Price (MRP): Visible for Admin & Division
-        if (role === "Admin" || role === "Division") {
-            document.getElementById("priceGroup").style.display = "block";
-        } else {
-            document.getElementById("priceGroup").style.display = "none";
-        }
-
-        // Cash Price: Visible for ALL roles (Admin, Division, Area Manager, Sales Unit)
-        document.getElementById("cashPriceGroup").style.display = "block";
-
-        // Interest Rate % field: Hidden for Sales Unit, Visible for others
+        const isPkgRole = (role === "Admin" || role === "Division");
+        const pkgGroup = document.getElementById("packageGroup");
+        const pkgBasePriceGroup = document.getElementById("packageBasePriceGroup");
+        const pkgSelect = document.getElementById("packageSelect");
+        const regTypeGroup = document.getElementById("regTypeGroup");
+        const dpGroup = document.getElementById("dpGroup");
+        const durationGroup = document.getElementById("durationGroup");
+        const btnCalc = document.getElementById("btnCalculatePackage");
         const interestGroup = document.getElementById("interestGroup");
-        if (interestGroup) {
-            interestGroup.style.display = (role === "Sales Unit") ? "none" : "block";
+        const cashEmiGroup = document.getElementById("cashEmiGroup");
+        const graceGroup = document.getElementById("gracePeriodGroup");
+
+        if (pkgSelect) pkgSelect.value = "";
+        clearCalculationResults();
+
+        if (isPkgRole) {
+            // Package Mode (Admin & Division Manager): Model -> Select Package -> Details appear
+            if (pkgGroup) pkgGroup.style.display = "block";
+            document.getElementById("priceGroup").style.display = "none";
+            document.getElementById("credit29PriceGroup").style.display = "none";
+            document.getElementById("cashPriceGroup").style.display = "none";
+            if (cashEmiGroup) cashEmiGroup.style.display = "none";
+            if (pkgBasePriceGroup) pkgBasePriceGroup.style.display = "none";
+            if (dpGroup) dpGroup.style.display = "none";
+            if (interestGroup) interestGroup.style.display = "none";
+            if (durationGroup) durationGroup.style.display = "none";
+            if (regTypeGroup) regTypeGroup.style.display = "none";
+            document.getElementById("customEmiGroup").style.display = "none";
+            if (graceGroup) graceGroup.style.display = "none";
+            const gLabel = document.getElementById("gracePeriodLabel");
+            if (gLabel) gLabel.innerHTML = 'First EMI After Date (Days) <span style="color: #ef4444; font-weight: bold;">*</span>';
+            const gInp = document.getElementById("firstEmiDays");
+            if (gInp) { gInp.max = "60"; gInp.placeholder = "Days (সর্বোচ্চ 60 দিন, যেমন: 30, 45, 60)"; }
+            if (btnCalc) btnCalc.style.display = "none";
+        } else {
+            // Legacy Mode (Area Manager & Sales Unit): Only 3-tier Cash Price updated; everything else unchanged until live rollout
+            if (pkgGroup) pkgGroup.style.display = "none";
+            if (pkgBasePriceGroup) pkgBasePriceGroup.style.display = "none";
+            if (regTypeGroup) regTypeGroup.style.display = "none";
+            document.getElementById("priceGroup").style.display = "none";
+            document.getElementById("credit29PriceGroup").style.display = "block";
+            document.getElementById("cashPriceGroup").style.display = "block";
+            if (dpGroup) dpGroup.style.display = "block";
+            if (interestGroup) interestGroup.style.display = (role === "Sales Unit") ? "none" : "block";
+            if (durationGroup) durationGroup.style.display = "block";
+            document.getElementById("customEmiGroup").style.display = "none";
+            if (cashEmiGroup) cashEmiGroup.style.display = "none";
+            if (graceGroup) graceGroup.style.display = "block";
+            const gLabel = document.getElementById("gracePeriodLabel");
+            if (gLabel) gLabel.innerHTML = 'Grace Period (Days) <span style="color: #ef4444; font-weight: bold;">*</span>';
+            const gInp = document.getElementById("firstEmiDays");
+            if (gInp) { gInp.removeAttribute("max"); gInp.placeholder = "Days (যেমন: 30, 45, 60)"; }
+            if (btnCalc) btnCalc.style.display = "block";
         }
 
         // Downpayment: Sales Unit can increase DP, but cannot reduce below minDp
@@ -1591,25 +1659,6 @@
             dpAmountInput.readOnly = false;
             dpAmountInput.style.backgroundColor = "";
             dpAmountInput.style.cursor = "";
-        }
-
-        // Custom EMI: Admin & Division
-        if (role === "Admin" || role === "Division") {
-            document.getElementById("customEmiGroup").style.display = "block";
-        } else {
-            document.getElementById("customEmiGroup").style.display = "none";
-        }
-
-        // Cash EMI: Admin & Division Only
-        const cashEmiGroup = document.getElementById("cashEmiGroup");
-        if (cashEmiGroup) {
-            cashEmiGroup.style.display = (role === "Admin" || role === "Division") ? "block" : "none";
-        }
-
-        // First Installment Grace Period: Open for ALL roles
-        const graceGroup = document.getElementById("gracePeriodGroup");
-        if (graceGroup) {
-            graceGroup.style.display = "block";
         }
 
         // Admin Dashboard: Admin only
@@ -1653,6 +1702,13 @@
         if (cashEmiGroup) cashEmiGroup.style.display = "none";
         const cashEmiCheck = document.getElementById("isCashEmiMode");
         if (cashEmiCheck) cashEmiCheck.checked = false;
+        const pkgSelect = document.getElementById("packageSelect");
+        if (pkgSelect) pkgSelect.value = "";
+        const pkgGroup = document.getElementById("packageGroup");
+        if (pkgGroup) pkgGroup.style.display = "none";
+        const pkgBaseGroup = document.getElementById("packageBasePriceGroup");
+        if (pkgBaseGroup) pkgBaseGroup.style.display = "none";
+        clearCalculationResults();
         const helpEl = document.getElementById("cashEmiHelpText");
         if (helpEl) helpEl.style.display = "none";
         document.getElementById("mainApp").style.display = "none";
@@ -1931,40 +1987,253 @@
     // CALCULATOR LOGIC (UNCHANGED)
     // ==========================================
     const modelData = {
-        "2450000": { cp12: 2548000, cp24: 2645000, cp29: 2780000, cp35: 3019000, dp: 500000, regCost: 66496, processingFee: 14185, cashPriceDiv: 2150000, cashPriceArea: 2250000, cashPrice: 2250000 },
-        "2500000": { cp12: 2600000, cp24: 2700000, cp29: 2838000, cp35: 3083000, dp: 500000, regCost: 66850, processingFee: 14185, cashPriceDiv: 2200000, cashPriceArea: 2300000, cashPrice: 2300000 },
-        "2525000": { cp12: 2626000, cp24: 2728000, cp29: 2868000, cp35: 3116000, dp: 500000, regCost: 66850, processingFee: 14185, cashPriceDiv: 2225000, cashPriceArea: 2325000, cashPrice: 2325000 },
-        "2550000": { cp12: 2653000, cp24: 2755000, cp29: 2897000, cp35: 3148000, dp: 500000, regCost: 66850, processingFee: 14185, cashPriceDiv: 2225000, cashPriceArea: 2350000, cashPrice: 2350000 },
-        "2980000": { cp12: 3099000, cp24: 3218000, cp29: 3383000, cp35: 3674000, dp: 600000, regCost: 98268, processingFee: 14185, cashPriceDiv: 2655000, cashPriceArea: 2730000, cashPrice: 2730000 },
-        "2990000": { cp12: 3110000, cp24: 3229000, cp29: 3394000, cp35: 3687000, dp: 600000, regCost: 100297, processingFee: 14185, cashPriceDiv: 2665000, cashPriceArea: 2740000, cashPrice: 2740000 },
-        "3000000": { cp12: 3120000, cp24: 3240000, cp29: 3406000, cp35: 3700000, dp: 600000, regCost: 100769, processingFee: 14185, cashPriceDiv: 2675000, cashPriceArea: 2750000, cashPrice: 2750000 },
-        "3025000": { cp12: 3146000, cp24: 3268000, cp29: 3435000, cp35: 3732000, dp: 600000, regCost: 98976, processingFee: 14185, cashPriceDiv: 2775000, cashPriceArea: 2775000, cashPrice: 2775000 },
-        "3150000": { cp12: 3275000, cp24: 3400000, cp29: 3573000, cp35: 3879000, dp: 650000, regCost: 100439, processingFee: 14185, cashPriceDiv: 2900000, cashPriceArea: 2900000, cashPrice: 2900000 },
-        "3250000": { cp12: 3380000, cp24: 3510000, cp29: 3690000, cp35: 4008000, dp: 650000, regCost: 130843, processingFee: 14185, cashPriceDiv: 2900000, cashPriceArea: 3000000, cashPrice: 3000000 },
-        "3300000": { cp12: 3433000, cp24: 3565000, cp29: 3748000, cp35: 4073000, dp: 650000, regCost: 131961, processingFee: 14185, cashPriceDiv: 2950000, cashPriceArea: 3050000, cashPrice: 3050000 },
-        "3325000": { cp12: 3459000, cp24: 3593000, cp29: 3778000, cp35: 4105000, dp: 650000, regCost: 136633, processingFee: 14185, cashPriceDiv: 2975000, cashPriceArea: 3075000, cashPrice: 3075000 },
-        "3500000": { cp12: 3638000, cp24: 3775000, cp29: 3965000, cp35: 4302000, dp: 750000, regCost: 95652, processingFee: 14185, cashPriceDiv: 3250000, cashPriceArea: 3250000, cashPrice: 3250000 },
-        "3510000": { cp12: 3648000, cp24: 3786000, cp29: 3977000, cp35: 4315000, dp: 750000, regCost: 133227, processingFee: 14185, cashPriceDiv: 3160000, cashPriceArea: 3225000, cashPrice: 3225000 },
-        "3690000": { cp12: 3837000, cp24: 3984000, cp29: 4187000, cp35: 4548000, dp: 750000, regCost: 135169, processingFee: 14185, cashPriceDiv: 3330000, cashPriceArea: 3400000, cashPrice: 3400000 },
-        "3760000": { cp12: 3911000, cp24: 4061000, cp29: 4269000, cp35: 4638000, dp: 750000, regCost: 154719, processingFee: 14185, cashPriceDiv: 3400000, cashPriceArea: 3475000, cashPrice: 3475000 },
-        "4350000": { cp12: 4518000, cp24: 4685000, cp29: 4917000, cp35: 5327000, dp: 1000000, regCost: 155247, processingFee: 14185, cashPriceDiv: 4000000, cashPriceArea: 4050000, cashPrice: 4050000 },
-        "4650000": { cp12: null, cp24: null, cp29: null, cp35: null, dp: 0, regCost: 186363, processingFee: 14185, cashPriceDiv: 4350000, cashPriceArea: 4400000, cashPrice: 4400000 },
-        "4700000": { cp12: 4875000, cp24: 5050000, cp29: 5292000, cp35: 5721000, dp: 1200000, regCost: 182539, processingFee: 14185, cashPriceDiv: 4400000, cashPriceArea: 4450000, cashPrice: 4450000 },
-        "5750000": { cp12: 5963000, cp24: 6175000, cp29: 6469000, cp35: 6990000, dp: 1500000, regCost: 216608, processingFee: 14185, cashPriceDiv: 5500000, cashPriceArea: 5550000, cashPrice: 5550000 },
-        "6350000": { cp12: 6568000, cp24: 6785000, cp29: 7086000, cp35: 7619000, dp: 2000000, regCost: 173726, processingFee: 14185, cashPriceDiv: 6050000, cashPriceArea: 6100000, cashPrice: 6100000 },
-        "6550000": { cp12: 6764000, cp24: 6977000, cp29: 7272000, cp35: 7795000, dp: 2280000, regCost: 216608, processingFee: 14185, cashPriceDiv: 5550000, cashPriceArea: 5600000, cashPrice: 5600000 },
+        "2450000": { cp12: 2548000, cp24: 2655000, cp29: 2790000, cp35: 3029000, cp60: 3801000, dp: 500000, regCost: 66496, regCosts: { commercial_open: 66496, commercial_covered: 67996, private_open: 114548, private_covered: 116548 }, processingFee: 14185, cashPriceDiv: 2150000, cashPriceArea: 2250000, cashPriceSalesUnit: 2300000, cashPrice: 2250000 },
+        "2500000": { cp12: 2600000, cp24: 2710000, cp29: 2848000, cp35: 3093000, cp60: 3885000, dp: 500000, regCost: 66850, regCosts: { commercial_open: 66850, commercial_covered: 68350, private_open: 115444, private_covered: 117444 }, processingFee: 14185, cashPriceDiv: 2200000, cashPriceArea: 2300000, cashPriceSalesUnit: 2350000, cashPrice: 2300000 },
+        "2525000": { cp12: 2626000, cp24: 2738000, cp29: 2878000, cp35: 3126000, cp60: 3927000, dp: 500000, regCost: 66850, regCosts: { commercial_open: 66850, commercial_covered: 68350, private_open: 115444, private_covered: 117444 }, processingFee: 14185, cashPriceDiv: 2225000, cashPriceArea: 2325000, cashPriceSalesUnit: 2350000, cashPrice: 2325000 },
+        "2550000": { cp12: 2653000, cp24: 2765000, cp29: 2907000, cp35: 3158000, cp60: 3969000, dp: 500000, regCost: 66850, regCosts: { commercial_open: 66850, commercial_covered: 68350, private_open: 115444, private_covered: 117444 }, processingFee: 14185, cashPriceDiv: 2225000, cashPriceArea: 2350000, cashPriceSalesUnit: 2400000, cashPrice: 2350000 },
+        "2980000": { cp12: 3099000, cp24: 3228000, cp29: 3393000, cp35: 3684000, cp60: 4626000, dp: 600000, regCost: 98268, regCosts: { commercial_open: 98268, commercial_covered: 101468, private_open: 174435, private_covered: 177435 }, processingFee: 14185, cashPriceDiv: 2655000, cashPriceArea: 2725000, cashPriceSalesUnit: 2750000, cashPrice: 2725000 },
+        "2990000": { cp12: 3110000, cp24: 3239000, cp29: 3404000, cp35: 3697000, cp60: 4643000, dp: 600000, regCost: 100297, regCosts: { commercial_open: 100297, commercial_covered: 103297, private_open: 176760, private_covered: 179760 }, processingFee: 14185, cashPriceDiv: 2665000, cashPriceArea: 2740000, cashPriceSalesUnit: 2800000, cashPrice: 2740000 },
+        "3000000": { cp12: 3120000, cp24: 3250000, cp29: 3416000, cp35: 3710000, cp60: 4660000, dp: 600000, regCost: 100769, regCosts: { commercial_open: 100769, commercial_covered: 103769, private_open: 177954, private_covered: 180954 }, processingFee: 14185, cashPriceDiv: 2675000, cashPriceArea: 2750000, cashPriceSalesUnit: 2800000, cashPrice: 2750000 },
+        "3025000": { cp12: 3146000, cp24: 3278000, cp29: 3445000, cp35: 3742000, cp60: 4702000, dp: 600000, regCost: 98976, regCosts: { commercial_open: 98976, commercial_covered: 102176, private_open: 176229, private_covered: 179229 }, processingFee: 14185, cashPriceDiv: 2775000, cashPriceArea: 2775000, cashPriceSalesUnit: 2825000, cashPrice: 2775000 },
+        "3150000": { cp12: 3275000, cp24: 3410000, cp29: 3583000, cp35: 3889000, cp60: 4879000, dp: 650000, regCost: 100439, regCosts: { commercial_open: 100439, commercial_covered: 103439, private_open: 177631, private_covered: 180631 }, processingFee: 14185, cashPriceDiv: 2900000, cashPriceArea: 2900000, cashPriceSalesUnit: 2950000, cashPrice: 2900000 },
+        "3250000": { cp12: 3380000, cp24: 3520000, cp29: 3700000, cp35: 4018000, cp60: 5048000, dp: 650000, regCost: 130843, regCosts: { commercial_open: 130843, commercial_covered: 131843, private_open: 222546, private_covered: 223546 }, processingFee: 14185, cashPriceDiv: 2900000, cashPriceArea: 3000000, cashPriceSalesUnit: 3050000, cashPrice: 3000000 },
+        "3300000": { cp12: 3433000, cp24: 3575000, cp29: 3758000, cp35: 4083000, cp60: 5132000, dp: 650000, regCost: 131961, regCosts: { commercial_open: 131961, commercial_covered: 132961, private_open: 225345, private_covered: 226345 }, processingFee: 14185, cashPriceDiv: 2950000, cashPriceArea: 3050000, cashPriceSalesUnit: 3100000, cashPrice: 3050000 },
+        "3325000": { cp12: 3459000, cp24: 3603000, cp29: 3788000, cp35: 4115000, cp60: 5174000, dp: 650000, regCost: 136633, regCosts: { commercial_open: 136633, commercial_covered: 137133, private_open: 231437, private_covered: 231437 }, processingFee: 14185, cashPriceDiv: 2975000, cashPriceArea: 3075000, cashPriceSalesUnit: 3150000, cashPrice: 3075000 },
+        "3510000": { cp12: 3648000, cp24: 3796000, cp29: 3987000, cp35: 4325000, cp60: 5418000, dp: 750000, regCost: 133227, regCosts: { commercial_open: 133227, commercial_covered: 134227, private_open: 228828, private_covered: 229828 }, processingFee: 14185, cashPriceDiv: 3160000, cashPriceArea: 3225000, cashPriceSalesUnit: 3250000, cashPrice: 3225000 },
+        "3690000": { cp12: 3837000, cp24: 3994000, cp29: 4197000, cp35: 4558000, cp60: 5721000, dp: 750000, regCost: 135169, regCosts: { commercial_open: 135169, commercial_covered: 136169, private_open: 233719, private_covered: 234719 }, processingFee: 14185, cashPriceDiv: 3330000, cashPriceArea: 3400000, cashPriceSalesUnit: 3450000, cashPrice: 3400000 },
+        "3760000": { cp12: 3911000, cp24: 4071000, cp29: 4279000, cp35: 4648000, cp60: 5839000, dp: 750000, regCost: 154719, regCosts: { commercial_open: 154719, commercial_covered: 155219, private_open: 254117, private_covered: 254617 }, processingFee: 14185, cashPriceDiv: 3400000, cashPriceArea: 3475000, cashPriceSalesUnit: 3500000, cashPrice: 3475000 },
+        "3500000": { cp12: 3638000, cp24: 3785000, cp29: 3975000, cp35: 4312000, cp60: 5401000, dp: 750000, regCost: 95652, regCosts: { commercial_open: 95652, commercial_covered: 95652, private_open: 175736, private_covered: 175736 }, processingFee: 14185, cashPriceDiv: 3250000, cashPriceArea: 3250000, cashPriceSalesUnit: 3100000, cashPrice: 3250000 },
+        "4700000": { cp12: 4875000, cp24: 5060000, cp29: 5302000, cp35: 5731000, cp60: 7116000, dp: 1200000, regCost: 182539, regCosts: { commercial_open: 182539, commercial_covered: 183039, private_open: 299662, private_covered: 300162 }, processingFee: 14185, cashPriceDiv: 4400000, cashPriceArea: 4450000, cashPriceSalesUnit: 4500000, cashPrice: 4450000 },
+        "5750000": { cp12: 5963000, cp24: 6185000, cp29: 6479000, cp35: 7000000, cp60: 8682000, dp: 1500000, regCost: 216608, regCosts: { commercial_open: 216608, commercial_covered: 217108, private_open: 322134, private_covered: 322334 }, processingFee: 14185, cashPriceDiv: 5500000, cashPriceArea: 5550000, cashPriceSalesUnit: 5550000, cashPrice: 5550000 },
+        "6350000": { cp12: 6568000, cp24: 6795000, cp29: 7096000, cp35: 7629000, cp60: 9351000, dp: 2000000, regCost: 173726, regCosts: { commercial_open: 173726, commercial_covered: 173726, private_open: 299905, private_covered: 299905 }, processingFee: 14185, cashPriceDiv: 6050000, cashPriceArea: 6100000, cashPriceSalesUnit: 6150000, cashPrice: 6100000 },
+        "4650000": { cp12: null, cp24: null, cp29: null, cp35: null, cp60: null, dp: 0, regCost: 186363, regCosts: { commercial_open: 186363, commercial_covered: 186363, private_open: 301673, private_covered: 301673 }, processingFee: 14185, cashPriceDiv: 4350000, cashPriceArea: 4400000, cashPriceSalesUnit: 4450000, cashPrice: 4400000 },
+        "6550000": { cp12: 6764000, cp24: 6987000, cp29: 7282000, cp35: 7805000, cp60: 9496000, dp: 2280000, regCost: 216608, regCosts: { commercial_open: 216608, commercial_covered: 217108, private_open: 322134, private_covered: 322334 }, processingFee: 14185, cashPriceDiv: 5550000, cashPriceArea: 5600000, cashPriceSalesUnit: 5650000, cashPrice: 5600000 },
+        "4350000": { cp12: 4518000, cp24: 4695000, cp29: 4927000, cp35: 5337000, cp60: 6663000, dp: 1000000, regCost: 155247, regCosts: { commercial_open: 155247, commercial_covered: 155247, private_open: 255300, private_covered: 255300 }, processingFee: 14185, cashPriceDiv: 4000000, cashPriceArea: 4050000, cashPriceSalesUnit: 4100000, cashPrice: 4050000 },
     };
+
+    function isPackageModeRole() {
+        return (userRole === "Admin" || userRole === "Division");
+    }
 
     function getApplicableCashPrice(data) {
         if (!data) return 0;
         if (userRole === "Admin" || userRole === "Division") {
             return data.cashPriceDiv || data.cashPrice || 0;
-        } else {
+        } else if (userRole === "Area Manager") {
             return data.cashPriceArea || data.cashPriceDiv || data.cashPrice || 0;
+        } else {
+            return data.cashPriceSalesUnit || data.cashPriceArea || data.cashPriceDiv || data.cashPrice || 0;
+        }
+    }
+
+    function getRegTypeLabel(key) {
+        const map = {
+            commercial_covered: "Commercial Covered",
+            commercial_open: "Commercial Open",
+            private_covered: "Private Covered",
+            private_open: "Private Open"
+        };
+        return map[key] || "Commercial Covered";
+    }
+
+    function getRegTypeKeyFromLabel(label) {
+        const map = {
+            "Commercial Covered": "commercial_covered",
+            "Commercial Open": "commercial_open",
+            "Private Covered": "private_covered",
+            "Private Open": "private_open"
+        };
+        return map[label] || "commercial_covered";
+    }
+
+    function getSelectedRegCost(data, regTypeKey) {
+        if (!data) return 0;
+        const key = regTypeKey || document.getElementById("calcRegType")?.value || "commercial_covered";
+        if (data.regCosts && typeof data.regCosts[key] === "number") {
+            return data.regCosts[key];
+        }
+        return data.regCost || 0;
+    }
+
+    function refreshCalcRegTypeDropdown(data) {
+        const sel = document.getElementById("calcRegType");
+        if (!sel) return;
+        const currentVal = sel.value || "commercial_covered";
+        const keys = ["commercial_covered", "commercial_open", "private_covered", "private_open"];
+        Array.from(sel.options).forEach((opt, idx) => {
+            const k = keys[idx] || opt.value;
+            const label = getRegTypeLabel(k);
+            if (data && data.regCosts && typeof data.regCosts[k] === "number") {
+                opt.text = `${label} (${formatCurrency(data.regCosts[k])})`;
+            } else {
+                opt.text = label;
+            }
+        });
+        sel.value = currentVal;
+    }
+
+    function onCalcRegTypeChange() {
+        if (document.getElementById("results") && document.getElementById("results").style.display !== "none") {
+            calculate();
+        }
+    }
+
+    function updateConditionalPreviewLabels() {
+        const price = parseFloat(document.getElementById("price")?.value);
+        const dpAmount = parseFloat(document.getElementById("dpAmount")?.value) || 0;
+        const ec24Span = document.getElementById("ec24AmountPreview");
+        const ec29Span = document.getElementById("ec29AmountPreview");
+        if (!ec24Span || !ec29Span) return;
+
+        if (!isNaN(price) && price > 0) {
+            const loan = Math.max(0, price - dpAmount);
+            const p24 = (Math.round((price + (loan * 0.08 * 2)) / 1000) * 1000) + 10000;
+            const p29 = (Math.round((price + (loan * 0.08 * (29 / 12))) / 1000) * 1000) + 10000;
+            ec24Span.innerText = `— মোট দাম: ${formatCurrency(p24)}`;
+            ec29Span.innerText = `— মোট দাম: ${formatCurrency(p29)}`;
+        } else {
+            ec24Span.innerText = "";
+            ec29Span.innerText = "";
+        }
+    }
+
+    function onPackageChange() {
+        clearCalculationResults();
+        const pkg = document.getElementById("packageSelect")?.value || "";
+        const price = parseFloat(document.getElementById("price")?.value);
+        const data = (!isNaN(price) && price > 0) ? modelData[price.toString()] : null;
+
+        const pkgBasePriceGroup = document.getElementById("packageBasePriceGroup");
+        const pkgBasePriceLabel = document.getElementById("packageBasePriceLabel");
+        const pkgBasePriceInp = document.getElementById("packageBasePrice");
+        const dpGroup = document.getElementById("dpGroup");
+        const interestGroup = document.getElementById("interestGroup");
+        const durationGroup = document.getElementById("durationGroup");
+        const ecGrp = document.getElementById("earlyClosureGroup");
+        const regTypeGroup = document.getElementById("regTypeGroup");
+        const customEmiGrp = document.getElementById("customEmiGroup");
+        const graceGroup = document.getElementById("gracePeriodGroup");
+        const btnCalc = document.getElementById("btnCalculatePackage");
+
+        if (!pkg || !data) {
+            if (pkgBasePriceGroup) pkgBasePriceGroup.style.display = "none";
+            if (dpGroup) dpGroup.style.display = "none";
+            if (interestGroup) interestGroup.style.display = "none";
+            if (durationGroup) durationGroup.style.display = "none";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (regTypeGroup) regTypeGroup.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "none";
+            if (graceGroup) graceGroup.style.display = "none";
+            if (btnCalc) btnCalc.style.display = "none";
+            return;
+        }
+
+        const applicableCashPrice = getApplicableCashPrice(data) || price;
+        refreshCalcRegTypeDropdown(data);
+        if (pkgBasePriceGroup) pkgBasePriceGroup.style.display = "block";
+        if (regTypeGroup) regTypeGroup.style.display = "block";
+        if (btnCalc) btnCalc.style.display = "block";
+
+        const dpAmountEl = document.getElementById("dpAmount");
+        const dpPercentEl = document.getElementById("dpPercent");
+        const interestEl = document.getElementById("interest");
+        const durationEl = document.getElementById("duration");
+        const customEmiEl = document.getElementById("customEmi");
+
+        if (pkg === "cash") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Cash Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = applicableCashPrice ? formatCurrency(applicableCashPrice) : "N/A";
+            if (dpGroup) dpGroup.style.display = "none";
+            if (interestGroup) interestGroup.style.display = "none";
+            if (durationGroup) durationGroup.style.display = "none";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "none";
+            if (graceGroup) graceGroup.style.display = "none";
+            if (dpAmountEl) dpAmountEl.value = "0";
+            if (dpPercentEl) dpPercentEl.value = "0";
+            if (interestEl) interestEl.value = "0";
+            if (durationEl) durationEl.value = "";
+            if (customEmiEl) customEmiEl.value = "";
+            return;
+        }
+
+        if (dpGroup) dpGroup.style.display = "block";
+        if (interestGroup) interestGroup.style.display = "block";
+        if (durationGroup) durationGroup.style.display = "block";
+        if (graceGroup) graceGroup.style.display = "block";
+
+        if (pkg === "cash_emi_12") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Cash Price (Cash EMI Base) - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = applicableCashPrice ? formatCurrency(applicableCashPrice) : "N/A";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "none";
+            if (customEmiEl) customEmiEl.value = "";
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone) ecNone.checked = true;
+            if (dpPercentEl) dpPercentEl.value = "30";
+            if (dpAmountEl) dpAmountEl.value = Math.round(applicableCashPrice * 0.30);
+            if (interestEl) interestEl.value = "13.75";
+            if (durationEl) durationEl.value = "12";
+            return;
+        }
+
+        // Credit Packages: regular_60, conditional_60, short_35, short_29, short_24
+        if (dpAmountEl) dpAmountEl.value = data.dp || 0;
+        updateDpPercent();
+
+        if (pkg === "regular_60") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Regular EMI (60M) Package Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp60 ? formatCurrency(data.cp60) : "N/A (Cash Only Model)";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "block";
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone) ecNone.checked = true;
+            if (interestEl) interestEl.value = "13.75";
+            if (durationEl) durationEl.value = "60";
+        } else if (pkg === "conditional_60") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Conditional EMI (60M Base) Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp60 ? formatCurrency(data.cp60) : "N/A (Cash Only Model)";
+            if (ecGrp) ecGrp.style.display = "block";
+            if (customEmiGrp) customEmiGrp.style.display = "none";
+            if (customEmiEl) customEmiEl.value = "";
+            const ec24 = document.getElementById("ec24");
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone && ecNone.checked && ec24) ec24.checked = true;
+            if (interestEl) interestEl.value = "13.75";
+            if (durationEl) durationEl.value = "60";
+            updateConditionalPreviewLabels();
+        } else if (pkg === "short_35") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (35M) Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp35 ? formatCurrency(data.cp35) : "N/A (Cash Only Model)";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "block";
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone) ecNone.checked = true;
+            if (interestEl) interestEl.value = "10";
+            if (durationEl) durationEl.value = "35";
+        } else if (pkg === "short_29") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (29M) Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp29 ? formatCurrency(data.cp29) : "N/A (Cash Only Model)";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "block";
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone) ecNone.checked = true;
+            if (interestEl) interestEl.value = "7";
+            if (durationEl) durationEl.value = "29";
+        } else if (pkg === "short_24") {
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (24M) Price - Tk.";
+            if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp24 ? formatCurrency(data.cp24) : "N/A (Cash Only Model)";
+            if (ecGrp) ecGrp.style.display = "none";
+            if (customEmiGrp) customEmiGrp.style.display = "block";
+            const ecNone = document.getElementById("ecNone");
+            if (ecNone) ecNone.checked = true;
+            if (interestEl) interestEl.value = "5";
+            if (durationEl) durationEl.value = "24";
         }
     }
 
     function updatePrice() {
+        clearCalculationResults();
         const modelSelect = document.getElementById("model");
         const priceInput = document.getElementById("price");
         const cashPriceInput = document.getElementById("cashPrice");
@@ -1973,10 +2242,21 @@
         if (modelSelect.value) {
             priceInput.value = modelSelect.value;
             const data = modelData[modelSelect.value];
+            refreshCalcRegTypeDropdown(data);
+
+            if (isPackageModeRole()) {
+                const pkgSelect = document.getElementById("packageSelect");
+                if (pkgSelect && pkgSelect.value) {
+                    onPackageChange();
+                } else {
+                    onPackageChange();
+                }
+                return;
+            }
             
             if (credit29Input) {
                 if (data && data.cp29) {
-                    credit29Input.value = formatCurrency(data.cp29);
+                    credit29Input.value = formatCurrency(data.cp29 - 10000);
                 } else {
                     credit29Input.value = "N/A";
                 }
@@ -2011,6 +2291,10 @@
             priceInput.value = "";
             if (credit29Input) credit29Input.value = "";
             if (cashPriceInput) cashPriceInput.value = "";
+            refreshCalcRegTypeDropdown(null);
+            if (isPackageModeRole()) {
+                onPackageChange();
+            }
         }
     }
 
@@ -2058,8 +2342,15 @@
         }
     }
 
+    function isCashEmiActive() {
+        if (isPackageModeRole()) {
+            return document.getElementById("packageSelect")?.value === "cash_emi_12";
+        }
+        return false;
+    }
+
     function updateDpTk() {
-        const isCashEmi = (userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked;
+        const isCashEmi = isCashEmiActive();
         const price = parseFloat(document.getElementById("price").value);
         const data = price ? modelData[price.toString()] : null;
         const basePrice = (isCashEmi && data) ? (getApplicableCashPrice(data) || price) : price;
@@ -2067,10 +2358,11 @@
         if (!isNaN(basePrice) && !isNaN(percent)) {
             document.getElementById("dpAmount").value = Math.round((basePrice * percent) / 100);
         }
+        updateConditionalPreviewLabels();
     }
 
     function updateDpPercent() {
-        const isCashEmi = (userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked;
+        const isCashEmi = isCashEmiActive();
         const price = parseFloat(document.getElementById("price").value);
         const data = price ? modelData[price.toString()] : null;
         const basePrice = (isCashEmi && data) ? (getApplicableCashPrice(data) || price) : price;
@@ -2078,20 +2370,24 @@
         if (!isNaN(basePrice) && !isNaN(amount) && basePrice > 0) {
             document.getElementById("dpPercent").value = ((amount / basePrice) * 100).toFixed(2);
         }
+        updateConditionalPreviewLabels();
     }
 
     function autoUpdateInterest(event) {
-        const isCashEmi = (userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked;
+        const pkg = isPackageModeRole() ? (document.getElementById("packageSelect")?.value || "") : "";
+        const isCashEmi = isCashEmiActive();
         const interestInput = document.getElementById("interest");
+        if (pkg === "cash") return;
         if (isCashEmi) {
-            if (interestInput) interestInput.value = "13.75";
+            if (event && event.target && event.target.id === "interest") return;
+            if (interestInput && (!interestInput.value || parseFloat(interestInput.value) <= 0)) {
+                interestInput.value = "13.75";
+            }
             return;
         }
         const customEmiInput = document.getElementById("customEmi") ? document.getElementById("customEmi").value.trim() : "";
         const isCustomEmiEntered = (userRole === "Admin" || userRole === "Division") && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0;
         
-        const price = parseFloat(document.getElementById("price").value);
-        let dpAmount = parseFloat(document.getElementById("dpAmount").value);
         const months = parseInt(document.getElementById("duration").value);
         
         let requiredRate = 5;
@@ -2101,8 +2397,9 @@
 
         const ecGrp = document.getElementById("earlyClosureGroup");
         if (ecGrp) {
-            if (months === 60) {
+            if (pkg === "conditional_60" || (!isPackageModeRole() && months === 60)) {
                 ecGrp.style.display = "block";
+                updateConditionalPreviewLabels();
             } else {
                 ecGrp.style.display = "none";
                 const ecNone = document.getElementById("ecNone");
@@ -2116,7 +2413,6 @@
             const isCustomEmiTrigger = event && event.target && event.target.id === "customEmi";
 
             if (isEditingInterest) {
-                // If user is editing interest directly (blur or change)
                 if (event.type === "change" || event.type === "blur") {
                     if (isNaN(currentInterest) || currentInterest < 8) {
                         interestInput.value = "8";
@@ -2124,20 +2420,16 @@
                     }
                 }
             } else if (isCustomEmiTrigger) {
-                // When custom EMI is entered or modified:
-                // Default to 8% if empty, NaN, or less than 8%
                 if (isNaN(currentInterest) || currentInterest < 8) {
                     interestInput.value = "8";
                 }
             } else {
-                // Other triggers (duration, price, dpAmount)
                 if (isNaN(currentInterest) || currentInterest < 8) {
                     interestInput.value = "8";
                 }
             }
             return;
         } else if (event && event.target && event.target.id === "customEmi") {
-            // When Custom EMI is cleared, restore required tenure rate
             interestInput.value = requiredRate;
         }
 
@@ -2145,12 +2437,9 @@
 
         let currentInterest = parseFloat(interestInput.value);
         
-        // If the duration was changed, automatically set default profit rate for that duration
         if (event && event.target && event.target.id === "duration") {
             interestInput.value = requiredRate;
-        } 
-        // For field users, enforce minimum required rate on manual edit or DP change
-        else if (userRole !== "Admin" && userRole !== "Division") {
+        } else if (userRole !== "Admin" && userRole !== "Division") {
             if (isNaN(currentInterest) || currentInterest < requiredRate) {
                 interestInput.value = requiredRate;
             }
@@ -2244,11 +2533,22 @@
 
         if (isNaN(price) || price <= 0) { clearCalculationResults(); alert("Please select a valid product model."); return; }
 
+        const isPkgMode = isPackageModeRole();
+        const selectedPackage = isPkgMode ? (document.getElementById("packageSelect")?.value || "") : "";
+        if (isPkgMode && !selectedPackage) {
+            clearCalculationResults();
+            alert("দয়া করে একটি প্যাকেজ সিলেক্ট করুন।");
+            return;
+        }
+
         const data = modelData[price.toString()];
         const applicableCashPrice = getApplicableCashPrice(data) || price;
+        const selectedRegTypeKey = document.getElementById("calcRegType")?.value || "commercial_covered";
+        const selectedRegTypeLabel = getRegTypeLabel(selectedRegTypeKey);
+        const selectedRegCostVal = getSelectedRegCost(data, selectedRegTypeKey);
 
-        // If no duration is entered (months === 0 or isNaN), treat as Cash Sale:
-        if (!months || months <= 0) {
+        // If Cash package or no duration is entered (months === 0 or isNaN), treat as Cash Sale:
+        if ((isPkgMode && selectedPackage === "cash") || !months || months <= 0) {
             const totalPrice = applicableCashPrice;
             const totalInterest = 0;
             const emi = 0;
@@ -2256,20 +2556,21 @@
             const finalMonthEmi = 0;
             const isCustomEmi = false;
             const customEmi = 0;
-            const approvedStandardCreditPrice = applicableCashPrice;
             const deviationNote = "Cash Sale Deal (100% Payment)";
             
-            let regCost = (data && data.regCost) ? data.regCost : 0;
+            let regCost = selectedRegCostVal;
             let processingFee = (data && data.processingFee) ? data.processingFee : 0;
             
             let explanationHTML = `
                 <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px; text-align:center;">
                     <strong>💵 Cash Price Deal: ${formatCurrency(applicableCashPrice)}</strong><br>
-                    <span style="font-size:13px; font-weight:normal; color:#065f46;">(কোনো কিস্তির ডিউরেশন দেওয়া হয়নি। ফুল ক্যাশ সেল - বায়ার ফর্মে ডাউন পেমেন্ট যোগ হবে না)।</span>
+                    <span style="font-size:13px; font-weight:normal; color:#065f46;">(ফুল ক্যাশ সেল - বায়ার ফর্মে ডাউন পেমেন্ট ও Finance By যোগ হবে না)।</span>
                 </div>
             `;
             
             document.getElementById("results").style.display = "block";
+            const resPriceTitle = document.querySelector("#results .result-card:nth-child(1) h4");
+            if (resPriceTitle) resPriceTitle.innerText = "Cash Price";
             document.getElementById("resTotalPrice").innerText = formatCurrency(totalPrice);
             document.getElementById("resEmi").innerHTML = emiDisplayText;
             document.getElementById("resInterest").innerText = formatCurrency(0);
@@ -2281,6 +2582,10 @@
             }
 
             globalCalcData = {
+                isPackageMode: isPkgMode,
+                selectedPackage: isPkgMode ? "cash" : "cash",
+                packageLabel: "Cash Sale",
+                pkgBaseExcelPrice: totalPrice,
                 price: price,
                 cashPrice: applicableCashPrice,
                 standardCreditPrice: applicableCashPrice,
@@ -2294,6 +2599,9 @@
                 customEmi: 0,
                 finalMonthEmi: 0,
                 selectedRegOption: "none",
+                selectedRegTypeKey: selectedRegTypeKey,
+                selectedRegTypeLabel: selectedRegTypeLabel,
+                regCosts: (data && data.regCosts) ? data.regCosts : null,
                 regCost: regCost,
                 processingFee: processingFee,
                 effectiveEmi: 0,
@@ -2302,6 +2610,7 @@
                 regNote: "Not Included",
                 regPkgNote1: "",
                 regPkgNote2: "",
+                deviation: 0,
                 deviationNote: deviationNote,
                 profitRate: 0,
                 isCashOnly: true
@@ -2328,7 +2637,9 @@
             }
         }
 
-        const isCashEmi = (userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked;
+        const isCashEmi = isPkgMode
+            ? (selectedPackage === "cash_emi_12")
+            : ((userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked);
         const customEmiInput = document.getElementById("customEmi") ? document.getElementById("customEmi").value.trim() : "";
         let isCustomEmi = false;
         let customEmi = 0;
@@ -2345,14 +2656,17 @@
                 document.getElementById("dpAmount").value = dpAmount;
                 updateDpPercent();
             }
-            effectiveInterestRate = 13.75;
-            document.getElementById("interest").value = "13.75";
+            if (isNaN(interestRate) || interestRate <= 0) {
+                effectiveInterestRate = 13.75;
+                document.getElementById("interest").value = "13.75";
+            } else {
+                effectiveInterestRate = interestRate;
+            }
             totalLoan = baseVehiclePrice - dpAmount;
-        } else if ((userRole === "Admin" || userRole === "Division") && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0) {
+        } else if ((userRole === "Admin" || userRole === "Division") && selectedPackage !== "conditional_60" && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0) {
             isCustomEmi = true;
             customEmi = parseFloat(customEmiInput);
             
-            // Flexible / Custom EMI: default 8%, can be increased (> 8%), cannot be decreased (< 8%)
             let enteredInterest = parseFloat(document.getElementById("interest").value);
             if (isNaN(enteredInterest) || enteredInterest < 8) {
                 effectiveInterestRate = 8;
@@ -2378,28 +2692,42 @@
             effectiveInterestRate = interestRate;
         }
 
-        // First Installment Delay / Grace Period & Gestation Profit (Mandatory)
+        // First Installment After Date (Package Mode: Mandatory, Max 60 days, 0 charge) / Grace Period (Legacy Mode)
         const graceDaysInput = document.getElementById("firstEmiDays");
         const graceDaysRaw = graceDaysInput ? graceDaysInput.value.trim() : "";
         if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0) {
             clearCalculationResults();
-            alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন (যেমন: ৩০, ৪৫ বা ৬০ দিন)। গ্রেস পিরিয়ড ছাড়া ক্যালকুলেশন ও বায়ার ফর্ম জেনারেট হবে না।");
+            alert(isPkgMode
+                ? "দয়া করে First EMI After Date (Days) উল্লেখ করুন (সর্বোচ্চ ৬০ দিন)। এটি ছাড়া ক্যালকুলেশন ও বায়ার ফর্ম জেনারেট হবে না।"
+                : "দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন (যেমন: ৩০, ৪৫ বা ৬০ দিন)। গ্রেস পিরিয়ড ছাড়া ক্যালকুলেশন ও বায়ার ফর্ম জেনারেট হবে না।");
             if (graceDaysInput) graceDaysInput.focus();
             return;
         }
         const graceDays = parseFloat(graceDaysRaw);
-        let graceProfit = 0;
-        let chargeableGraceDays = Math.max(0, graceDays - 30);
-        let isGraceApplied = true;
-
-        if (chargeableGraceDays > 0) {
-            graceProfit = Math.round((totalLoan * effectiveInterestRate * (chargeableGraceDays / 365)) / 100);
+        if (isPkgMode && graceDays > 60) {
+            clearCalculationResults();
+            alert("First EMI After Date সর্বোচ্চ ৬০ দিন পর্যন্ত দেওয়া যাবে। অনুগ্রহ করে ৬০ বা তার কম দিন লিখুন।");
+            if (graceDaysInput) graceDaysInput.focus();
+            return;
         }
+        let graceProfit = 0;
+        let chargeableGraceDays = 0;
+        let isGraceApplied = true;
+        if (!isPkgMode) {
+            chargeableGraceDays = Math.max(0, graceDays - 30);
+            if (chargeableGraceDays > 0) {
+                graceProfit = Math.round((totalLoan * effectiveInterestRate * (chargeableGraceDays / 365)) / 100);
+            }
+        }
+
+        const hasPackageTenK = isPkgMode && ["regular_60", "conditional_60", "short_35", "short_29", "short_24"].includes(selectedPackage);
 
         let standardInterest = (totalLoan * effectiveInterestRate * (months / 12)) / 100;
         let totalInterest = standardInterest + graceProfit;
-        let totalPrice = baseVehiclePrice + totalInterest;
-        totalPrice = Math.round(totalPrice / 1000) * 1000;
+        let totalPrice = Math.round((baseVehiclePrice + totalInterest) / 1000) * 1000;
+        if (hasPackageTenK) {
+            totalPrice += 10000;
+        }
         totalInterest = totalPrice - baseVehiclePrice;
         let emi = ((totalPrice - dpAmount) / months) + 500;
         let emiDisplayText = formatCurrency(emi);
@@ -2425,7 +2753,7 @@
         }
 
         // Registration and Processing Fee Options
-        let regCost = (data && data.regCost) ? data.regCost : 0;
+        let regCost = selectedRegCostVal;
         let processingFee = (data && data.processingFee) ? data.processingFee : 0;
         
         let selectedRegOption = "none";
@@ -2490,18 +2818,16 @@
             }
         }
 
-        // 60-Month Special Early Closure Calculation (24M / 29M @ 8% Flat Profit)
-        const earlyClosure = (months === 60) ? (document.querySelector('input[name="earlyClosureOption"]:checked')?.value || "none") : "none";
-        const isEarlyClosure = (months === 60 && (earlyClosure === "24" || earlyClosure === "29"));
+        // Conditional / 60-Month Special Early Closure Calculation (24M / 29M @ 8% + Tk. 10,000)
+        const allowEarlyClosure = isPkgMode ? (selectedPackage === "conditional_60") : (months === 60);
+        const earlyClosure = allowEarlyClosure ? (document.querySelector('input[name="earlyClosureOption"]:checked')?.value || "none") : "none";
+        const isEarlyClosure = (allowEarlyClosure && (earlyClosure === "24" || earlyClosure === "29"));
         let ecMonths = earlyClosure === "24" ? 24 : (earlyClosure === "29" ? 29 : 0);
         
-        let ecGraceProfit = 0;
-        if (chargeableGraceDays > 0) {
-            ecGraceProfit = Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100);
-        }
+        let ecGraceProfit = (!isPkgMode && chargeableGraceDays > 0) ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
         let ecStandardInterest = ecMonths > 0 ? (totalLoan * 0.08 * (ecMonths / 12)) : 0;
-        let ecTotalInterest = ecStandardInterest + ecGraceProfit;
-        let ecTotalPrice = ecMonths > 0 ? (Math.round((baseVehiclePrice + ecTotalInterest) / 1000) * 1000) : 0;
+        let ecTotalPrice = ecMonths > 0 ? ((Math.round((baseVehiclePrice + ecStandardInterest + ecGraceProfit) / 1000) * 1000) + (isPkgMode ? 10000 : 0)) : 0;
+        let ecTotalInterest = ecTotalPrice > 0 ? (ecTotalPrice - baseVehiclePrice) : 0;
         let ecRebate = ecTotalPrice > 0 ? Math.max(0, totalPrice - ecTotalPrice) : 0;
         
         let ecFinalMonthEmi = 0;
@@ -2514,116 +2840,201 @@
             emiDisplayText = `${formatCurrency(effectiveEmi)} <span style="font-size:14px; display:block; margin-top:4px;">(1 to ${ecMonths-1} months)</span><div style="font-size:18px; margin-top:8px; border-top:1px solid rgba(255,255,255,0.3); padding-top:4px;">${formatCurrency(ecFinalMonthEmi)} <span style="font-size:14px;">(${ecMonths}th month closing)</span></div>`;
         }
 
-        let creditPriceExcel = 0;
-        let baseStandardLabel = "29 Months Standard CP";
-        if (data) {
-            // FOR ALL ROLES: Base comparison is ALWAYS the 29 Months Credit Price (data.cp29)
-            creditPriceExcel = data.cp29 || data.cp24 || data.cp35 || data.cp12 || 0;
+        // Base Benchmark Price & Deviation Calculation
+        let pkgBaseExcelPrice = totalPrice;
+        let packageLabel = "";
+        if (isPkgMode) {
+            if (selectedPackage === "regular_60") {
+                pkgBaseExcelPrice = (data && data.cp60) ? data.cp60 : totalPrice;
+                packageLabel = "Regular EMI (60 Months)";
+            } else if (selectedPackage === "conditional_60") {
+                pkgBaseExcelPrice = (data && data.cp60) ? data.cp60 : totalPrice;
+                packageLabel = "Conditional EMI (60/24/29)";
+            } else if (selectedPackage === "short_35") {
+                pkgBaseExcelPrice = (data && data.cp35) ? data.cp35 : totalPrice;
+                packageLabel = "Short-Term Credit (35 Months)";
+            } else if (selectedPackage === "short_29") {
+                pkgBaseExcelPrice = (data && data.cp29) ? data.cp29 : totalPrice;
+                packageLabel = "Short-Term Credit (29 Months)";
+            } else if (selectedPackage === "short_24") {
+                pkgBaseExcelPrice = (data && data.cp24) ? data.cp24 : totalPrice;
+                packageLabel = "Short-Term Credit (24 Months)";
+            } else if (selectedPackage === "cash_emi_12") {
+                const stdCashDp = Math.round(applicableCashPrice * 0.30);
+                const stdCashLoan = applicableCashPrice - stdCashDp;
+                pkgBaseExcelPrice = Math.round((applicableCashPrice + (stdCashLoan * 13.75 * 1 / 100)) / 1000) * 1000;
+                packageLabel = "Cash EMI (12 Months)";
+            }
+        } else {
+            const creditPriceExcel = data
+                ? ((data.cp29 ? data.cp29 - 10000 : 0) || (data.cp24 ? data.cp24 - 10000 : 0) || (data.cp35 ? data.cp35 - 10000 : 0) || data.cp12 || 0)
+                : 0;
+            pkgBaseExcelPrice = creditPriceExcel > 0 ? creditPriceExcel : totalPrice;
+            packageLabel = "Standard 29M Package";
         }
 
-        const base29CreditPrice = creditPriceExcel > 0 ? creditPriceExcel : totalPrice;
-        const isPriceAbove29 = (creditPriceExcel > 0 && totalPrice > creditPriceExcel);
-        const isPriceChanged = isCustomEmi || isPriceAbove29 || (months > 29) || isEarlyClosure;
-        const approvedStandardCreditPrice = isPriceChanged 
-            ? (isEarlyClosure ? ecTotalPrice : totalPrice) 
-            : base29CreditPrice;
-        const deviation = totalPrice - base29CreditPrice;
+        const base29CreditPrice = pkgBaseExcelPrice;
+        const deviation = totalPrice - pkgBaseExcelPrice;
+        const isPriceAboveBase = (pkgBaseExcelPrice > 0 && totalPrice > pkgBaseExcelPrice);
+        const isPriceChanged = isCustomEmi || (deviation !== 0) || isEarlyClosure;
         const diffPerMonth = months > 0 ? Math.round(Math.abs(deviation) / months) : 0;
+
         let deviationNote = "";
         let deviationEmiNote = "Includes Tk. 500 VTS";
         if (isEarlyClosure) {
-            deviationNote = `60M Deal with ${ecMonths}M Early Closure (@ 8% Profit)`;
-            deviationEmiNote = `Includes Tk. 500 VTS`;
+            deviationNote = `Conditional ${ecMonths}M Closing (@ 8% + Tk. 10,000) | 60M Contract`;
         } else if (isCustomEmi) {
             deviationNote = `Custom EMI Package (${months} Months @ ${effectiveInterestRate}% Flat Profit)`;
             deviationEmiNote = `Custom EMI: Tk. ${formatNumberOnly(customEmi)}/Mo`;
-        } else if (months > 29) {
-            deviationNote = `${months} Months Credit Package (@ ${effectiveInterestRate}% Profit)`;
-            deviationEmiNote = `Includes Tk. 500 VTS`;
-        } else if (isPriceAbove29) {
-            deviationNote = `Approved Sales Package (Adjusted Price: Tk. ${formatCurrency(totalPrice)})`;
-            deviationEmiNote = `Includes Tk. 500 VTS`;
-        } else if (deviation < 0) {
-            deviationNote = `Rebate: -${formatCurrency(Math.abs(deviation))} (DP/Tenure Benefit: -${formatCurrency(diffPerMonth)}/Mo)`;
-            deviationEmiNote = `EMI Adjusted (-${formatCurrency(diffPerMonth)}/Mo Rebate)`;
+        } else if (isPkgMode) {
+            if (deviation > 0) {
+                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) | +Dev: +${formatCurrency(deviation)}`;
+            } else if (deviation < 0) {
+                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) | -Dev: -${formatCurrency(Math.abs(deviation))}`;
+            } else {
+                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) — Standard Excel Price`;
+            }
+        } else {
+            if (months > 29) {
+                deviationNote = `${months} Months Credit Package (@ ${effectiveInterestRate}% Profit)`;
+            } else if (isPriceAboveBase) {
+                deviationNote = `Approved Sales Package (Adjusted Price: ${formatCurrency(totalPrice)})`;
+            } else if (deviation < 0) {
+                deviationNote = `Rebate: -${formatCurrency(Math.abs(deviation))} (DP/Tenure Benefit: -${formatCurrency(diffPerMonth)}/Mo)`;
+                deviationEmiNote = `EMI Adjusted (-${formatCurrency(diffPerMonth)}/Mo Rebate)`;
+            }
         }
 
         let comparisonHTML = "";
         if (isCashEmi) {
+            const devBadge = deviation > 0
+                ? `<span style="color:#b91c1c;"><strong>📈 Positive Deviation: +${formatCurrency(deviation)}</strong></span>`
+                : (deviation < 0
+                    ? `<span style="color:#047857;"><strong>📉 Negative Deviation: -${formatCurrency(Math.abs(deviation))}</strong></span>`
+                    : `<span style="color:#065f46;"><strong>✅ Standard 12M Cash EMI Matched (No Deviation)</strong></span>`);
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #059669; border-radius:8px; color:#065f46; font-size:15px;">
-                    <strong>✨ ক্যাশ ইএমআই প্যাকেজ (Division Special - ১৩.৭৫% বাৎসরিক মুনাফা):</strong><br>
+                    <strong>✨ ক্যাশ ইএমআই প্যাকেজ (${months} মাস @ ${effectiveInterestRate}% বাৎসরিক মুনাফা):</strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
                         • অফার প্রাইস (ক্যাশ প্রাইস): <strong>${formatCurrency(baseVehiclePrice)}</strong> টাকা<br>
-                        • <strong>ফাইনাল নেগোসিয়েশন প্রাইস (ইন্টারেস্ট সহ): <strong>${formatCurrency(totalPrice)}</strong> টাকা</strong><br>
+                        • স্ট্যান্ডার্ড ১২ মাস ক্যাশ ইএমআই প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> টাকা<br>
+                        • <strong>ফাইনাল নেগোসিয়েশন প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> টাকা</strong> (${devBadge})<br>
                         • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> (${((dpAmount / baseVehiclePrice) * 100).toFixed(1)}%) | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong> টাকা<br>
-                        • কিস্তির মেয়াদ: <strong>${months} মাস (${months} কিস্তি)</strong> | মুনাফা হার: <strong>13.75%</strong><br>
                         • মাসিক কিস্তি (EMI): <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
-                        • <em>বায়ার ফর্মে কোম্পানির অফার প্রাইস হিসেবে <strong>${formatCurrency(baseVehiclePrice)}</strong> এবং ফাইনাল নেগোসিয়েশন প্রাইস হিসেবে <strong>${formatCurrency(totalPrice)}</strong> প্রদর্শিত হবে।</em>
+                        • <em>বায়ার ফর্মে কোম্পানির অফার প্রাইস হিসেবে <strong>${formatCurrency(baseVehiclePrice)}</strong> এবং ফাইনাল প্রাইস হিসেবে <strong>${formatCurrency(totalPrice)}</strong> প্রদর্শিত হবে।</em>
                     </span>
                 </div>
             `;
         } else if (isCustomEmi) {
+            const devText = deviation > 0
+                ? `📈 Positive Deviation: <strong>+${formatCurrency(deviation)}</strong>`
+                : (deviation < 0 ? `📉 Negative Deviation: <strong>-${formatCurrency(Math.abs(deviation))}</strong>` : `✅ No Deviation (০ টাকা)`);
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1e40af; font-size:15px;">
                     <strong>✨ কাস্টম ইএমআই প্যাকেজ (${effectiveInterestRate}% ফ্ল্যাট প্রফিট অনুমোদিত):</strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
-                        • ফাইনাল অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (${effectiveInterestRate}% ফ্ল্যাট প্রফিট সহ)<br>
+                        • প্যাকেজ এক্সেল বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                        • ফাইনাল অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (${devText})<br>
                         • ১ থেকে ${months-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(customEmi)}</strong><br>
                         • শেষ (${months} তম) মাসের কিস্তি: <strong>${formatCurrency(effectiveFinalMonthEmi)}</strong><br>
                         • <em>এই নির্ধারিত প্রাইসটি বায়ার ফর্মে ফাইনাল প্রাইস হিসেবে প্রদর্শিত হবে।</em>
                     </span>
                 </div>
             `;
-        } else if (months === 60) {
-            const ec24Grace = chargeableGraceDays > 0 ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
-            const ec24Price = Math.round((baseVehiclePrice + (totalLoan * 0.08 * 2) + ec24Grace) / 1000) * 1000;
+        } else if (allowEarlyClosure) {
+            const ec24Grace = (!isPkgMode && chargeableGraceDays > 0) ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
+            const ec24Price = (Math.round((baseVehiclePrice + (totalLoan * 0.08 * 2) + ec24Grace) / 1000) * 1000) + (isPkgMode ? 10000 : 0);
             const ec24Rebate = Math.max(0, totalPrice - ec24Price);
             const regAdd = (selectedRegOption === 'emi' || selectedRegOption === 'last_emi') ? regCost : 0;
             const ec24LastEmi = Math.max(0, Math.round(((ec24Price - dpAmount) + (24 * 500) + regAdd) - (effectiveEmi * 23)));
 
-            const ec29Grace = chargeableGraceDays > 0 ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
-            const ec29Price = Math.round((baseVehiclePrice + (totalLoan * 0.08 * (29 / 12)) + ec29Grace) / 1000) * 1000;
+            const ec29Grace = (!isPkgMode && chargeableGraceDays > 0) ? Math.round((totalLoan * 0.08 * (chargeableGraceDays / 365)) / 100) : 0;
+            const ec29Price = (Math.round((baseVehiclePrice + (totalLoan * 0.08 * (29 / 12)) + ec29Grace) / 1000) * 1000) + (isPkgMode ? 10000 : 0);
             const ec29Rebate = Math.max(0, totalPrice - ec29Price);
             const ec29LastEmi = Math.max(0, Math.round(((ec29Price - dpAmount) + (29 * 500) + regAdd) - (effectiveEmi * 28)));
+
+            const base60DevNote = deviation > 0
+                ? `📈 Positive Deviation (৬০ মাস বেস থেকে): <strong>+${formatCurrency(deviation)}</strong>`
+                : (deviation < 0 ? `📉 Negative Deviation (৬০ মাস বেস থেকে): <strong>-${formatCurrency(Math.abs(deviation))}</strong>` : `✅ ৬০ মাস এক্সেল বেস প্রাইস অনুযায়ী (No Deviation)`);
 
             if (isEarlyClosure) {
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#14532d; font-size:15px;">
-                        <strong>✨ ৬০ মাসের বিশেষ আর্লি ক্লোজিং পলিসি (${ecMonths} মাস @ ৮% প্রফিট):</strong><br>
+                        <strong>✨ কন্ডিশনাল ইএমআই — ${ecMonths} মাসে ক্লোজিং পলিসি (৮% প্রফিট + ১০,০০০ টাকা):</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
-                            • ৬০ মাসের মূল রেগুলার প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> | রেগুলার কিস্তি: <strong>${formatCurrency(effectiveEmi)}/মাস</strong><br>
-                            • <strong>${ecMonths} মাসে স্পেশাল ৮% পলিসিতে অনুমোদিত দাম: <strong>${formatCurrency(ecTotalPrice)}</strong> টাকা</strong><br>
-                            • কাস্টমার মোট রিবেট / ছাড় পাবে: <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
+                            • ৬০ মাসের ক্যালকুলেটেড রেগুলার প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> | মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong><br>
+                            • ${base60DevNote}<br>
+                            • <strong>${ecMonths} মাসে স্পেশাল ৮% পলিসিতে কাস্টমারের মোট পেমেন্ট (মূল্য): <strong>${formatCurrency(ecTotalPrice)}</strong> টাকা</strong><br>
+                            • ৬০ মাসের তুলনায় রিবেট / ছাড়: <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
                             • ১ থেকে ${ecMonths-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             • <strong>${ecMonths}তম (শেষ) মাসের ফাইনাল ক্লোজিং কিস্তি: <strong>${formatCurrency(ecFinalMonthEmi)}</strong> টাকা</strong><br>
-                            • <em>কাস্টমার প্রতি মাসে ৬০ মাসের রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে রিবেট বাদে বাকি সমুদয় টাকা একবারে পরিশোধ করে লোন ক্লোজ করতে পারবে। বায়ার ফর্মে ${ecMonths} মাসের প্রাইস ও কিস্তি সেটেলমেন্ট নোট প্রদর্শিত হবে।</em>
+                            • <em>কাস্টমার প্রতি মাসে রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে বাকি সমুদয় টাকা পরিশোধ করে লোন ক্লোজ করবে। বায়ার ফর্মে ${ecMonths} মাসের অনুমোদিত প্রাইস প্রদর্শিত হবে।</em>
                         </span>
                     </div>
                 `;
             } else {
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1e40af; font-size:15px;">
-                        <strong>✨ ৬০ মাসের রেগুলার ক্রেডিট প্যাকেজ (১৩.৭৫% মুনাফা):</strong><br>
+                        <strong>✨ কন্ডিশনাল / ৬০ মাসের রেগুলার প্যাকেজ (১৩.৭৫% মুনাফা):</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
-                            • ৬০ মাসের মোট অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> টাকা<br>
+                            • ৬০ মাসের এক্সেল বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> | ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
+                            • ${base60DevNote}<br>
                             • মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #93c5fd; font-size:13px; color:#1e3a8a;">
-                                💡 <strong>আর্লি ক্লোজিং অপশন প্রিভিউ (স্পেশাল ৮% পলিসি):</strong><br>
-                                • <strong>২৪ মাসে ক্লোজ করলে:</strong> অনুমোদিত দাম <strong>${formatCurrency(ec24Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
-                                • <strong>২৯ মাসে ক্লোজ করলে:</strong> অনুমোদিত দাম <strong>${formatCurrency(ec29Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
+                                💡 <strong>আর্লি ক্লোজিং অপশন (৮% + ১০,০০০ টাকা):</strong><br>
+                                • <strong>২৪ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec24Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
+                                • <strong>২৯ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec29Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
                             </div>
                         </span>
                     </div>
                 `;
             }
-        } else if (isPriceAbove29 || months > 29) {
-            const diff = (creditPriceExcel > 0 && totalPrice > creditPriceExcel) ? (totalPrice - creditPriceExcel) : 0;
+        } else if (isPkgMode) {
+            if (deviation > 0) {
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#fef2f2; border:2px solid #ef4444; border-radius:8px; color:#991b1b; font-size:15px;">
+                        <strong>📈 Positive Deviation: +${formatCurrency(deviation)}</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.55;">
+                            • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
+                            • এক্সেল শিট বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                            • ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (+${formatCurrency(deviation)} বেশি / +${formatCurrency(diffPerMonth)}/মাস)<br>
+                            • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong><br>
+                            • <em>কম ডাউনপেমেন্ট, বেশি প্রফিট রেট বা বেশি মাসের কারণে এক্সেল বেস প্রাইসের চেয়ে দাম বেড়েছে। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
+                        </span>
+                    </div>
+                `;
+            } else if (deviation < 0) {
+                const diff = Math.abs(deviation);
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px;">
+                        <strong>📉 Negative Deviation: -${formatCurrency(diff)}</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.55;">
+                            • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
+                            • এক্সেল শিট বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                            • ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (-${formatCurrency(diff)} কম / -${formatCurrency(diffPerMonth)}/মাস)<br>
+                            • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong><br>
+                            • <em>বেশি ডাউনপেমেন্ট, কম প্রফিট রেট বা কম মাসের কারণে এক্সেল বেস প্রাইসের চেয়ে দাম কমেছে। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
+                        </span>
+                    </div>
+                `;
+            } else {
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1d4ed8; font-size:15px;">
+                        <strong>✅ Standard Package Price Matched — No Deviation (০ টাকা)</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
+                            • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
+                            • এক্সেল বেস প্রাইস ও ক্যালকুলেটেড প্রাইস সমান: <strong>${formatCurrency(totalPrice)}</strong>
+                        </span>
+                    </div>
+                `;
+            }
+        } else if (isPriceAboveBase || months > 29) {
+            const diff = (pkgBaseExcelPrice > 0 && totalPrice > pkgBaseExcelPrice) ? (totalPrice - pkgBaseExcelPrice) : 0;
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#15803d; font-size:15px;">
                     <strong>✨ অনুমোদিত বর্ধিত ক্রেডিট প্রাইস: <strong>${formatCurrency(totalPrice)}</strong></strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
-                        • স্ট্যান্ডার্ড ২৯ মাস বেস প্রাইস: <strong>${formatCurrency(base29CreditPrice)}</strong><br>
+                        • স্ট্যান্ডার্ড ২৯ মাস বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
                         • এই নির্দিষ্ট ফাইলের জন্য বর্ধিত অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> ${diff > 0 ? `(+ ${formatCurrency(diff)} সমন্বয়)` : ''}<br>
                         • কিস্তির মেয়াদ: <strong>${months} মাস (${months} কিস্তি)</strong> | প্রফিট রেট: <strong>${effectiveInterestRate}%</strong><br>
                         • মাসিক কিস্তি (EMI): <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
@@ -2631,20 +3042,20 @@
                     </span>
                 </div>
             `;
-        } else if (creditPriceExcel > 0 && deviation < 0) {
+        } else if (pkgBaseExcelPrice > 0 && deviation < 0) {
             const diff = Math.abs(deviation);
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px;">
                     <strong>🎉 কাস্টমার বেনিফিট / লাভ / ছাড় (Rebate): -${formatCurrency(diff)}</strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
-                        • স্ট্যান্ডার্ড ২৯ মাস বেস প্রাইস: <strong>${formatCurrency(creditPriceExcel)}</strong><br>
+                        • স্ট্যান্ডার্ড ২৯ মাস বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
                         • মোট ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
                         • <strong>কিস্তির সমন্বয় নোট:</strong> ২৯ মাসের বেস প্রাইসের তুলনায় বেশি ডাউনপেমেন্ট বা কম মেয়াদের কারণে মোট <strong>${formatCurrency(diff)}</strong> টাকা ছাড় সরাসরি প্রতি মাসের কিস্তি থেকে সমন্বয়/বিয়োগ করা হয়েছে (<strong>-${formatCurrency(diffPerMonth)}/মাস</strong>)।
                     </span>
                 </div>
             `;
-        } else if (creditPriceExcel > 0) {
-            comparisonHTML = `<div style="margin-top:10px; padding:10px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1d4ed8; font-size:15px;"><strong>Matches 29 Months Base Credit Price exactly (${formatCurrency(creditPriceExcel)}).</strong><br><span style="font-size:13px; font-weight:normal;">(Total Price: ${formatCurrency(totalPrice)})</span></div>`;
+        } else if (pkgBaseExcelPrice > 0) {
+            comparisonHTML = `<div style="margin-top:10px; padding:10px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1d4ed8; font-size:15px;"><strong>Matches 29 Months Base Credit Price exactly (${formatCurrency(pkgBaseExcelPrice)}).</strong><br><span style="font-size:13px; font-weight:normal;">(Total Price: ${formatCurrency(totalPrice)})</span></div>`;
         }
 
         let explanationHTML = `
@@ -2658,9 +3069,10 @@
             explanationHTML += `
                 <div class="results-grid" style="gap: 10px; margin-top: 10px;">
                     <div style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); padding: 12px 5px; border-radius: 10px; text-align: center; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                        <div style="font-size: 11px; font-weight: bold; color: rgba(255,255,255,0.9); text-transform: uppercase;">Reg. Cost</div>
+                        <div style="font-size: 11px; font-weight: bold; color: rgba(255,255,255,0.9); text-transform: uppercase;">Reg. & Ins.</div>
                         <div style="font-size: 18px; font-weight: bold; margin: 4px 0; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">${formatCurrency(regCost)}</div>
-                        <div style="font-size: 10.5px; color: rgba(255,255,255,0.9); font-weight: 500;">${selectedRegOption === 'free' ? 'FREE OFFER' : selectedRegOption === 'dp' ? 'IN INITIAL DP' : selectedRegOption === 'emi' ? 'IN MONTHLY EMI' : selectedRegOption === 'last_emi' ? 'IN LAST EMI' : 'STANDARD'}</div>
+                        <div style="font-size: 10px; color: rgba(255,255,255,0.95); font-weight: 600;">${selectedRegTypeLabel}</div>
+                        <div style="font-size: 10px; color: rgba(255,255,255,0.85); font-weight: 500;">${selectedRegOption === 'free' ? 'FREE OFFER' : selectedRegOption === 'dp' ? 'IN INITIAL DP' : selectedRegOption === 'emi' ? 'IN MONTHLY EMI' : selectedRegOption === 'last_emi' ? 'IN LAST EMI' : 'STANDARD'}</div>
                     </div>
 
                     <div style="background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); padding: 12px 5px; border-radius: 10px; text-align: center; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
@@ -2679,7 +3091,7 @@
                 <!-- 4 Registration Payment Options -->
                 <div style="background: #f8fafc; border: 1.5px solid #8b5cf6; border-radius: 10px; padding: 12px; margin-top: 12px; color: #1e293b;">
                     <div style="font-weight: bold; font-size: 13px; color: #6d28d9; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-                        <span>🚗 Registration Payment Options:</span>
+                        <span>🚗 Registration & Insurance Payment Options:</span>
                         <span style="font-size: 11px; color: #64748b; font-weight: normal;">(Choose one)</span>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px;">
@@ -2704,11 +3116,10 @@
             `;
         }
 
-        // Add Grace Period Note in Explanation HTML (Confidential - Delivery timeline only)
-        if (isGraceApplied && graceDays > 0) {
+        if (isGraceApplied && graceDays >= 0) {
             explanationHTML += `
                 <div style="margin-top:10px; padding:8px 12px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; color:#14532d; font-size:13.5px;">
-                    ⏳ <strong>১ম কিস্তির সময়কাল:</strong> গাড়ি ডেলিভারির <strong>${graceDays} দিন পর</strong> ১ম কিস্তি শুরু হবে।
+                    ⏳ <strong>${isPkgMode ? 'First EMI After Date' : '১ম কিস্তির সময়কাল'}:</strong> গাড়ি ডেলিভারির <strong>${graceDays} দিন পর</strong> ১ম কিস্তি শুরু হবে।
                 </div>
             `;
         }
@@ -2729,13 +3140,17 @@
             btnOffer.style.display = (userRole === "Admin") ? "inline-flex" : "none";
         }
         globalCalcData = {
+            isPackageMode: isPkgMode,
+            selectedPackage: selectedPackage,
+            packageLabel: packageLabel,
+            pkgBaseExcelPrice: pkgBaseExcelPrice,
             isCashEmi: isCashEmi,
-            offerPrice: isCashEmi ? baseVehiclePrice : (isEarlyClosure ? totalPrice : base29CreditPrice),
+            offerPrice: isCashEmi ? baseVehiclePrice : (isEarlyClosure ? totalPrice : pkgBaseExcelPrice),
             negotiationPrice: isEarlyClosure ? ecTotalPrice : totalPrice,
             price: isCashEmi ? baseVehiclePrice : price,
             cashPrice: applicableCashPrice,
-            base29Price: isCashEmi ? baseVehiclePrice : base29CreditPrice,
-            standardCreditPrice: isCashEmi ? baseVehiclePrice : base29CreditPrice,
+            base29Price: isCashEmi ? baseVehiclePrice : pkgBaseExcelPrice,
+            standardCreditPrice: isCashEmi ? baseVehiclePrice : pkgBaseExcelPrice,
             calculatedTotalPrice: isEarlyClosure ? ecTotalPrice : totalPrice,
             totalInterest: isEarlyClosure ? ecTotalInterest : totalInterest,
             totalPrice: totalPrice,
@@ -2756,6 +3171,9 @@
             ecFinalMonthEmi: ecFinalMonthEmi,
             effectiveEmi_60M: effectiveEmi,
             selectedRegOption: selectedRegOption,
+            selectedRegTypeKey: selectedRegTypeKey,
+            selectedRegTypeLabel: selectedRegTypeLabel,
+            regCosts: (data && data.regCosts) ? data.regCosts : null,
             regCost: regCost,
             processingFee: processingFee,
             effectiveEmi: effectiveEmi,
@@ -2881,10 +3299,7 @@
                 </div>
                 <div id="bfSalesUnitBox" style="width: 280px; flex-shrink: 0; font-size: 13px; text-align: left; padding-top: 2px;">
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 112px; flex-shrink: 0;">Sales Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
-                    </div>
-                    <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
-                        <div style="width: 112px; flex-shrink: 0;">Collection Unit</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
+                        <div style="width: 112px; flex-shrink: 0;">Sales Unit</div><div>: </div><input type="text" id="bfSalesUnit" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
                     </div>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
                         <div style="width: 112px; flex-shrink: 0;">Delivery Point</div><div>: </div><input type="text" class="print-input dotted-input" style="flex: 1; margin-left: 4px;">
@@ -2996,10 +3411,12 @@
                     </tr>
                     <tr>
                         <td colspan="2" style="text-align: left; padding-left: 6px; font-weight: 500;">
-                            Registration:
-                            <select id="bfRegCoveredType" onchange="updateBfRegNote()" style="font-size: 12px; font-family: inherit; border: 1px solid black; border-radius: 3px; padding: 1px 4px; margin-left: 6px; font-weight: bold;">
-                                <option value="Covered">Covered</option>
-                                <option value="Open">Open</option>
+                            Registration &amp; Insurance:
+                            <select id="bfRegCoveredType" onchange="updateBfRegNote()" style="font-size: 11px; font-family: inherit; border: 1px solid black; border-radius: 3px; padding: 1px 3px; margin-left: 4px; font-weight: bold;">
+                                <option value="Commercial Covered">Commercial Covered</option>
+                                <option value="Commercial Open">Commercial Open</option>
+                                <option value="Private Covered">Private Covered</option>
+                                <option value="Private Open">Private Open</option>
                             </select>
                         </td>
                         <td colspan="2" style="padding: 2px 4px; vertical-align: middle;">
@@ -3009,16 +3426,16 @@
                         <td><input type="text" class="print-input" id="bfLocation" style="width: 95%; text-align: center;"></td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="text-align: left; padding-left: 6px; font-weight: 500;">Insurance</td>
-                        <td><div style="display:flex; justify-content:center; align-items:center; gap:5px;"><input type="checkbox"> 1st party</div></td>
-                        <td><div style="display:flex; justify-content:center; align-items:center; gap:5px;"><input type="checkbox"> 3rd Party</div></td>
+                        <td colspan="2" style="text-align: left; padding-left: 6px; font-weight: 500; font-size: 11.5px;">Registration &amp; Insurance Payment By</td>
+                        <td><label style="display:flex; justify-content:center; align-items:center; gap:4px; cursor:pointer; font-size:11.5px;"><input type="checkbox" id="bfRegPayRunner" onchange="toggleBfRegPayer('runner')"> Runner Motors PLC</label></td>
+                        <td><label style="display:flex; justify-content:center; align-items:center; gap:4px; cursor:pointer; font-size:11.5px;"><input type="checkbox" id="bfRegPayCustomer" onchange="toggleBfRegPayer('customer')"> Customer Will Pay</label></td>
                         <td style="text-align: left; padding-left: 6px; font-weight: 500;">Loan Processing Fee</td>
                         <td><input type="text" class="print-input" id="bfProcessingNotes" style="width: 95%;"></td>
                     </tr>
                     <tr>
                         <td colspan="2" style="text-align: left; padding-left: 6px; font-weight: 500;">Finance By</td>
                         <td colspan="4" style="text-align: left; padding: 2px 6px;">
-                            <input type="text" class="print-input" id="bfFinanceBy" value="Runner Motors Ltd." style="width: 100%; border: none; font-size: inherit; font-family: inherit; font-weight: inherit; outline: none; background: transparent;">
+                            <input type="text" class="print-input" id="bfFinanceBy" value="Runner Motors PLC" style="width: 100%; border: none; font-size: inherit; font-family: inherit; font-weight: inherit; outline: none; background: transparent;">
                         </td>
                     </tr>
                 </tbody>
@@ -3071,8 +3488,9 @@
                     </table>
                 </div>
 
-                <div style="width: 30%; text-align: center;">
-                    <div style="border-top: 1px solid black; padding-top: 5px;">Sales Person Sign & ID No.</div>
+                <div style="width: 35%; text-align: center;">
+                    <div id="bfExecInfo" contenteditable="true" class="print-input" style="font-size: 11px; line-height: 1.25; margin-bottom: 3px; text-align: center; min-height: 15px; outline: none;"></div>
+                    <div style="border-top: 1px solid black; padding-top: 5px; white-space: nowrap;">Sales Person Sign &amp; ID No.</div>
                 </div>
             </div>
             
@@ -3549,17 +3967,62 @@
 
     let currentBfDealType = "credit";
 
+    function toggleBfRegPayer(who) {
+        const runnerCb = document.getElementById("bfRegPayRunner");
+        const custCb = document.getElementById("bfRegPayCustomer");
+        if (!runnerCb || !custCb) return;
+        if (who === 'runner' && runnerCb.checked) {
+            custCb.checked = false;
+        } else if (who === 'customer' && custCb.checked) {
+            runnerCb.checked = false;
+        }
+    }
+
     function updateBfRegNote() {
-        const regType = document.getElementById("bfRegCoveredType")?.value || "Covered";
-        const baseNote = globalCalcData.regNote || "Not Included";
+        const regLabel = document.getElementById("bfRegCoveredType")?.value || "Commercial Covered";
+        const regKey = getRegTypeKeyFromLabel(regLabel);
+        const regCostForType = (globalCalcData.regCosts && typeof globalCalcData.regCosts[regKey] === 'number')
+            ? globalCalcData.regCosts[regKey]
+            : (globalCalcData.regCost || 0);
+
+        let baseNote = "Not Included";
+        if (currentBfDealType !== "cash") {
+            const opt = globalCalcData.selectedRegOption || "none";
+            if (opt === "dp") {
+                baseNote = formatCurrency(regCostForType);
+            } else if (opt === "emi") {
+                const regPerMo = globalCalcData.months > 0 ? Math.round(regCostForType / globalCalcData.months) : 0;
+                baseNote = `Included with Monthly EMI: ${formatCurrency(regPerMo)}/mo (Total: ${formatCurrency(regCostForType)})`;
+            } else if (opt === "last_emi") {
+                baseNote = `Pay with Last (${globalCalcData.months}th) Installment: ${formatCurrency(regCostForType)}`;
+            } else if (opt === "free") {
+                baseNote = "FREE (Company Promotional Offer)";
+            } else {
+                baseNote = `${formatCurrency(regCostForType)} (Customer Will Pay)`;
+            }
+        } else {
+            baseNote = regCostForType > 0 ? `${formatCurrency(regCostForType)} (Not Included)` : "Not Included";
+        }
+
         const el = document.getElementById("bfRegNotes");
         if (el) {
-            const noteText = `${baseNote} (${regType})`;
+            const noteText = `${baseNote} (${regLabel})`;
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
                 el.value = noteText;
             } else {
                 el.innerText = noteText;
             }
+        }
+
+        // Keep Page 2 Credit Registration & Total synced if user edits dropdown inside Buyer Form
+        if (currentBfDealType !== "cash" && (globalCalcData.selectedRegOption === 'dp' || globalCalcData.selectedRegOption === 'emi')) {
+            const p2Dp = globalCalcData.dpAmount || 0;
+            const p2Processing = globalCalcData.processingFee || 0;
+            const p2Total = p2Dp + regCostForType + p2Processing;
+            const elReg = document.getElementById("bfP2CreditReg");
+            const elTot = document.getElementById("bfP2CreditTotal");
+            if (elReg) elReg.value = regCostForType > 0 ? formatCurrency(regCostForType) : "-";
+            if (elTot) elTot.value = formatCurrency(p2Total);
         }
     }
 
@@ -3576,10 +4039,16 @@
             }
         };
 
+        const runnerCb = document.getElementById("bfRegPayRunner");
+        const custCb = document.getElementById("bfRegPayCustomer");
+
         if (type === "cash") {
             const cashPriceVal = globalCalcData.cashPrice || globalCalcData.price;
             setVal("bfCompanyTotal", formatCurrency(cashPriceVal));
             setVal("bfFinalTotal", formatCurrency(cashPriceVal));
+            setVal("bfFinanceBy", "");
+            if (runnerCb) runnerCb.checked = false;
+            if (custCb) custCb.checked = true;
             
             const hasDuration = globalCalcData.months && globalCalcData.months > 0;
             if (hasDuration) {
@@ -3590,19 +4059,15 @@
                 setVal("bfOutstanding", formatCurrency(outstandingVal));
                 setVal("bfEmiMonths", globalCalcData.months + " Months");
                 
-                // Direct equal installment without interest charge
                 const cashEmi = Math.round(outstandingVal / globalCalcData.months);
                 setVal("bfEmi", formatCurrency(cashEmi));
                 setVal("bfProcessingNotes", globalCalcData.processingFee > 0 ? ("Included: Tk. " + globalCalcData.processingFee) : "");
                 
-                // Special required note for Short-Term Cash deals
                 setVal("bfPkgRow1", `Short-Term Cash Deal (${globalCalcData.months} Mos @ 0% Profit)`);
                 setVal("bfVtsNote", "0% Interest");
                 setVal("bfPkgRow2", "Special Note: Short-Term Cash Sale (0% Profit - Special Approval Attached)");
                 setVal("bfFinalEmiNote", "Special Approval Required");
             } else {
-                // If duration is NOT given, Down Payment is NOT added to buyer form (Full 100% Cash)
-                // All unnecessary comments are removed completely
                 setVal("bfFinalDp", "");
                 setVal("bfOutstanding", "");
                 setVal("bfEmi", "");
@@ -3626,6 +4091,11 @@
             setVal("bfP2CashCalculationArea", `Vehicle Cash Price: Tk. ${formatNumberOnly(cashPriceVal)}\nDown Payment / Booking: Tk. ${formatNumberOnly(globalCalcData.dpAmount || 0)}\nBalance Payable: Tk. ${formatNumberOnly(Math.max(0, cashPriceVal - (globalCalcData.dpAmount || 0)))}`);
         } else {
             // Credit Mode / Cash EMI Mode
+            setVal("bfFinanceBy", "Runner Motors PLC");
+            const isRunnerPayingReg = ['dp', 'emi', 'last_emi', 'free'].includes(globalCalcData.selectedRegOption);
+            if (runnerCb) runnerCb.checked = isRunnerPayingReg;
+            if (custCb) custCb.checked = !isRunnerPayingReg;
+
             if (globalCalcData.isCashEmi) {
                 const offerPrice = globalCalcData.offerPrice || globalCalcData.cashPrice;
                 const negPrice = globalCalcData.negotiationPrice || globalCalcData.totalPrice;
@@ -3640,6 +4110,13 @@
                 setVal("bfFinalTotal", formatCurrency(finalEarlyPrice));
                 setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
                 setVal("bfOutstanding", formatCurrency(finalEarlyPrice - globalCalcData.dpAmount));
+            } else if (globalCalcData.isPackageMode) {
+                const pkgBase = globalCalcData.pkgBaseExcelPrice || globalCalcData.totalPrice;
+                const finalPrice = globalCalcData.totalPrice;
+                setVal("bfCompanyTotal", formatCurrency(pkgBase));
+                setVal("bfFinalTotal", formatCurrency(finalPrice));
+                setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
+                setVal("bfOutstanding", formatCurrency(finalPrice - globalCalcData.dpAmount));
             } else {
                 const base29 = globalCalcData.base29Price || globalCalcData.standardCreditPrice || globalCalcData.totalPrice;
                 const isPriceChanged = globalCalcData.isPriceChanged || globalCalcData.isCustomEmi || (globalCalcData.totalPrice > base29) || (globalCalcData.months > 29);
@@ -3663,12 +4140,12 @@
             // 2. Clear breakdown of VTS and Registration monthly addition
             let remarksNoteRow1 = "Includes Tk. 500 VTS/Mo";
             const pkgRow1Text = globalCalcData.isCashEmi
-                ? `Cash EMI Package (${globalCalcData.months} Months @ 13.75% Flat Profit)`
+                ? `Cash EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 13.75}% Flat Profit)`
                 : (globalCalcData.isEarlyClosure
                     ? `60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause (@ 8% Profit)`
                     : (globalCalcData.isCustomEmi 
                         ? `Custom EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 8}% Flat Profit)`
-                        : (globalCalcData.deviationNote || "Standard 29M Package Deal (No Price Adjustment)")));
+                        : (globalCalcData.deviationNote || "Standard Package Deal")));
             
             if (globalCalcData.selectedRegOption === 'emi' && globalCalcData.regCost > 0) {
                 const regPerMo = globalCalcData.months > 0 ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
@@ -3765,9 +4242,12 @@
             if (globalCalcData.months && globalCalcData.months > 0) {
                 const graceDaysInput = document.getElementById("firstEmiDays");
                 const graceDaysRaw = graceDaysInput ? graceDaysInput.value.trim() : "";
-                if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0) {
+                const isPkgRole = isPackageModeRole();
+                if (!graceDaysRaw || isNaN(parseFloat(graceDaysRaw)) || parseFloat(graceDaysRaw) < 0 || (isPkgRole && parseFloat(graceDaysRaw) > 60)) {
                     clearCalculationResults();
-                    alert("দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন। গ্রেস পিরিয়ড ছাড়া বায়ার ফর্ম জেনারেট হবে না।");
+                    alert(isPkgRole
+                        ? "দয়া করে First EMI After Date (সর্বোচ্চ ৬০ দিন) উল্লেখ করুন। এটি ছাড়া বায়ার ফর্ম জেনারেট হবে না।"
+                        : "দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন। গ্রেস পিরিয়ড ছাড়া বায়ার ফর্ম জেনারেট হবে না।");
                     if (graceDaysInput) graceDaysInput.focus();
                     return;
                 }
@@ -3781,6 +4261,26 @@
             const bfModelEl = document.getElementById("bfModel");
             if (bfModelEl) bfModelEl.value = modelName;
 
+            // Sync selected Registration & Insurance type
+            const bfRegSel = document.getElementById("bfRegCoveredType");
+            if (bfRegSel && globalCalcData.selectedRegTypeLabel) {
+                bfRegSel.value = globalCalcData.selectedRegTypeLabel;
+            }
+
+            // Auto-fill Sales Unit (Area) & Executive info (Name, ID, Phone)
+            const bfSalesUnitEl = document.getElementById("bfSalesUnit");
+            if (bfSalesUnitEl) {
+                bfSalesUnitEl.value = currentUserArea || "";
+            }
+            const bfExecInfoEl = document.getElementById("bfExecInfo");
+            if (bfExecInfoEl) {
+                const parts = [];
+                if (currentUserName) parts.push(currentUserName);
+                if (currentUserEmpId) parts.push(`ID: ${currentUserEmpId}`);
+                if (currentUserPhone) parts.push(`Mob: ${currentUserPhone}`);
+                bfExecInfoEl.innerText = parts.join(" | ");
+            }
+
             if (!globalCalcData.months || globalCalcData.months <= 0) {
                 const radioCash = document.getElementById("bfTypeCash");
                 if (radioCash) radioCash.checked = true;
@@ -3789,11 +4289,6 @@
                 const radioCredit = document.getElementById("bfTypeCredit");
                 if (radioCredit) radioCredit.checked = true;
                 switchBfDealType('credit');
-            }
-            
-            const bfFinanceEl = document.getElementById("bfFinanceBy");
-            if (bfFinanceEl && !bfFinanceEl.value.trim()) {
-                bfFinanceEl.value = "Runner Motors Ltd.";
             }
             
             document.getElementById("buyerFormModal").style.display = "block";
