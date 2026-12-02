@@ -898,14 +898,14 @@
 
         /* Signature rows in print */
         body.printing-buyer-form .buyer-sig-row-1 {
-            margin-top: 24px !important;
+            margin-top: 22px !important;
             font-size: 13px !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
         }
 
         body.printing-buyer-form .buyer-sig-row-2 {
-            margin-top: 50px !important;
+            margin-top: 52px !important;
             font-size: 13px !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
@@ -3564,12 +3564,12 @@
             </table>
 
             <!-- SIGNATURES -->
-            <div class="buyer-sig-row-1" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; font-size: 13px;">
-                <div style="width: 25%; text-align: left;">
-                    <div style="border-top: 1px solid black; padding-top: 5px;">Customer's Signature</div>
+            <div class="buyer-sig-row-1" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; font-size: 13px;">
+                <div style="width: 26%; text-align: left;">
+                    <div style="display: inline-block; min-width: 135px; border-top: 1px solid black; padding-top: 4px; white-space: nowrap;">Customer's Signature</div>
                 </div>
                 
-                <div style="width: 35%;">
+                <div style="width: 36%;">
                     <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
                         <tr>
                             <td style="border: 1px solid black; padding: 3px 6px; width: 35%; font-weight: 500;">Dealer</td>
@@ -3582,21 +3582,21 @@
                     </table>
                 </div>
 
-                <div style="width: 35%; text-align: left;">
-                    <div id="bfExecInfo" contenteditable="true" class="print-input" style="font-size: 11px; line-height: 1.25; margin-bottom: 3px; text-align: left; min-height: 15px; outline: none;"></div>
-                    <div style="border-top: 1px solid black; padding-top: 5px; white-space: nowrap;">Sales Person Sign &amp; ID No.</div>
+                <div style="width: 31%; text-align: left;">
+                    <div id="bfExecInfo" contenteditable="true" class="print-input" style="font-size: 11px; line-height: 1.3; margin-bottom: 4px; text-align: left; min-height: 28px; outline: none;"></div>
+                    <div style="display: inline-block; min-width: 165px; border-top: 1px solid black; padding-top: 4px; white-space: nowrap;">Sales Person Sign &amp; ID No.</div>
                 </div>
             </div>
             
             <div class="buyer-sig-row-2" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 56px; font-size: 13px;">
-                <div style="width: 28%; text-align: left;">
-                    <div style="border-top: 1px solid black; padding-top: 5px;">Area Manager</div>
+                <div style="width: 26%; text-align: left;">
+                    <div style="display: inline-block; min-width: 115px; border-top: 1px solid black; padding-top: 4px; white-space: nowrap;">Area Manager</div>
                 </div>
-                <div style="width: 28%; text-align: left;">
-                    <div style="border-top: 1px solid black; padding-top: 5px;">Division Manager</div>
+                <div style="width: 36%; text-align: center;">
+                    <div style="display: inline-block; text-align: left; min-width: 120px; border-top: 1px solid black; padding-top: 4px; white-space: nowrap;">Division Manager</div>
                 </div>
-                <div style="width: 28%; text-align: left;">
-                    <div style="border-top: 1px solid black; padding-top: 5px;">Head of Sales</div>
+                <div style="width: 31%; text-align: left;">
+                    <div style="display: inline-block; min-width: 115px; border-top: 1px solid black; padding-top: 4px; white-space: nowrap;">Head of Sales</div>
                 </div>
             </div>
             </div> <!-- End of Page 1 (.buyer-form-page-1) -->
@@ -4383,11 +4383,18 @@
             }
             const bfExecInfoEl = document.getElementById("bfExecInfo");
             if (bfExecInfoEl) {
-                const parts = [];
-                if (currentUserName) parts.push(currentUserName);
-                if (currentUserEmpId) parts.push(`ID: ${currentUserEmpId}`);
-                if (currentUserPhone) parts.push(`Mob: ${currentUserPhone}`);
-                bfExecInfoEl.innerText = parts.join(" | ");
+                const subParts = [];
+                if (currentUserEmpId) subParts.push(`ID: ${currentUserEmpId}`);
+                if (currentUserPhone) subParts.push(`Mob: ${currentUserPhone}`);
+                const line2 = subParts.join(" | ");
+                bfExecInfoEl.innerHTML = "";
+                if (currentUserName && line2) {
+                    bfExecInfoEl.appendChild(document.createTextNode(currentUserName));
+                    bfExecInfoEl.appendChild(document.createElement("br"));
+                    bfExecInfoEl.appendChild(document.createTextNode(line2));
+                } else {
+                    bfExecInfoEl.innerText = currentUserName || line2 || "";
+                }
             }
 
             if (!globalCalcData.months || globalCalcData.months <= 0) {
