@@ -1337,8 +1337,8 @@
             <div class="form-group" id="regTypeGroup" style="display: none;">
                 <label for="calcRegType">Registration & Insurance Type</label>
                 <select id="calcRegType" onchange="onCalcRegTypeChange()">
+                    <option value="commercial_open" selected>Commercial Open</option>
                     <option value="commercial_covered">Commercial Covered</option>
-                    <option value="commercial_open">Commercial Open</option>
                     <option value="private_covered">Private Covered</option>
                     <option value="private_open">Private Open</option>
                 </select>
@@ -2040,27 +2040,27 @@
 
     function getRegTypeLabel(key) {
         const map = {
-            commercial_covered: "Commercial Covered",
             commercial_open: "Commercial Open",
+            commercial_covered: "Commercial Covered",
             private_covered: "Private Covered",
             private_open: "Private Open"
         };
-        return map[key] || "Commercial Covered";
+        return map[key] || "Commercial Open";
     }
 
     function getRegTypeKeyFromLabel(label) {
         const map = {
-            "Commercial Covered": "commercial_covered",
             "Commercial Open": "commercial_open",
+            "Commercial Covered": "commercial_covered",
             "Private Covered": "private_covered",
             "Private Open": "private_open"
         };
-        return map[label] || "commercial_covered";
+        return map[label] || "commercial_open";
     }
 
     function getSelectedRegCost(data, regTypeKey) {
         if (!data) return 0;
-        const key = regTypeKey || document.getElementById("calcRegType")?.value || "commercial_covered";
+        const key = regTypeKey || document.getElementById("calcRegType")?.value || "commercial_open";
         if (data.regCosts && typeof data.regCosts[key] === "number") {
             return data.regCosts[key];
         }
@@ -2070,8 +2070,8 @@
     function refreshCalcRegTypeDropdown(data) {
         const sel = document.getElementById("calcRegType");
         if (!sel) return;
-        const currentVal = sel.value || "commercial_covered";
-        const keys = ["commercial_covered", "commercial_open", "private_covered", "private_open"];
+        const currentVal = sel.value || "commercial_open";
+        const keys = ["commercial_open", "commercial_covered", "private_covered", "private_open"];
         Array.from(sel.options).forEach((opt, idx) => {
             const k = keys[idx] || opt.value;
             const label = getRegTypeLabel(k);
@@ -2110,7 +2110,7 @@
     }
 
     function getCashEmiMinDpPercent() {
-        return (userRole === "Area Manager" || userRole === "Sales Unit") ? 40 : 30;
+        return 40;
     }
 
     function onCashQuantityInput() {
@@ -2611,7 +2611,7 @@
 
         const data = modelData[price.toString()];
         const applicableCashPrice = getApplicableCashPrice(data) || price;
-        const selectedRegTypeKey = document.getElementById("calcRegType")?.value || "commercial_covered";
+        const selectedRegTypeKey = document.getElementById("calcRegType")?.value || "commercial_open";
         const selectedRegTypeLabel = getRegTypeLabel(selectedRegTypeKey);
         const selectedRegCostVal = getSelectedRegCost(data, selectedRegTypeKey);
 
@@ -2680,6 +2680,7 @@
                 calculatedTotalPrice: totalPrice,
                 totalInterest: 0,
                 totalPrice: totalPrice,
+                companyOfferDp: 0,
                 dpAmount: 0,
                 months: 0,
                 emi: 0,
@@ -2894,9 +2895,9 @@
         } else if (selectedRegOption === "last_emi") {
             const finalMonthIdx = months;
             effectiveFinalMonthEmi = finalMonthEmi + regCost;
-            regNote = "Pay with Last (" + finalMonthIdx + "th) Installment: " + formatCurrency(regCost);
+            regNote = "Pay with Last EMI (" + finalMonthIdx + "th) : " + formatCurrency(regCost);
             regPkgNote1 = "Last (" + finalMonthIdx + "th) Installment: " + formatCurrency(effectiveFinalMonthEmi);
-            regPkgNote2 = "Includes Registration: " + formatCurrency(regCost);
+            regPkgNote2 = "";
             
             if (isCustomEmi) {
                 emiDisplayText = `${formatCurrency(customEmi)} <span style="font-size:14px; display:block; margin-top:4px;">(1 to ${finalMonthIdx-1} months)</span><div style="font-size:18px; margin-top:8px; border-top:1px solid rgba(255,255,255,0.3); padding-top:4px;">${formatCurrency(effectiveFinalMonthEmi)} <span style="font-size:14px;">(${finalMonthIdx}th month, incl. Reg)</span></div>`;
@@ -3249,6 +3250,7 @@
             totalInterest: isEarlyClosure ? ecTotalInterest : totalInterest,
             totalPrice: totalPrice,
             isPriceChanged: isPriceChanged || isCashEmi || isEarlyClosure,
+            companyOfferDp: isCashEmi ? Math.round(applicableCashPrice * (getCashEmiMinDpPercent() / 100)) : ((data && data.dp) ? data.dp : dpAmount),
             dpAmount: dpAmount,
             months: months,
             emi: emi,
@@ -3482,7 +3484,7 @@
                     <tr>
                         <td>2.</td>
                         <td style="text-align: left; padding-left: 6px;">Down Payment</td>
-                        <td><input type="text" class="print-input" style="width: 95%; text-align: center;"></td>
+                        <td><input type="text" class="print-input" id="bfCompanyDp" style="width: 95%; text-align: center;"></td>
                         <td><input type="text" class="print-input" style="width: 95%; text-align: center;"></td>
                         <td><input type="text" class="print-input" id="bfFinalDp" style="width: 95%; text-align: center; font-weight: bold;"></td>
                         <td></td>
@@ -3507,8 +3509,8 @@
                         <td colspan="2" style="text-align: left; padding-left: 6px; font-weight: 500;">
                             Registration &amp; Insurance:
                             <select id="bfRegCoveredType" onchange="updateBfRegNote()" style="font-size: 11px; font-family: inherit; border: 1px solid black; border-radius: 3px; padding: 1px 3px; margin-left: 4px; font-weight: bold;">
+                                <option value="Commercial Open" selected>Commercial Open</option>
                                 <option value="Commercial Covered">Commercial Covered</option>
-                                <option value="Commercial Open">Commercial Open</option>
                                 <option value="Private Covered">Private Covered</option>
                                 <option value="Private Open">Private Open</option>
                             </select>
@@ -4073,7 +4075,7 @@
     }
 
     function updateBfRegNote() {
-        const regLabel = document.getElementById("bfRegCoveredType")?.value || "Commercial Covered";
+        const regLabel = document.getElementById("bfRegCoveredType")?.value || "Commercial Open";
         const regKey = getRegTypeKeyFromLabel(regLabel);
         const regCostForType = (globalCalcData.regCosts && typeof globalCalcData.regCosts[regKey] === 'number')
             ? globalCalcData.regCosts[regKey]
@@ -4088,7 +4090,7 @@
                 const regPerMo = globalCalcData.months > 0 ? Math.round(regCostForType / globalCalcData.months) : 0;
                 baseNote = `Included with Monthly EMI: ${formatCurrency(regPerMo)}/mo (Total: ${formatCurrency(regCostForType)})`;
             } else if (opt === "last_emi") {
-                baseNote = `Pay with Last (${globalCalcData.months}th) Installment: ${formatCurrency(regCostForType)}`;
+                baseNote = `Pay with Last EMI (${globalCalcData.months}th) : ${formatCurrency(regCostForType)}`;
             } else {
                 baseNote = `${formatCurrency(regCostForType)} (Not Included)`;
             }
@@ -4156,6 +4158,7 @@
             if (hasDuration) {
                 // Short-Term Cash Deal: No interest charged (0% profit rate)
                 const dpVal = globalCalcData.dpAmount || 0;
+                setVal("bfCompanyDp", formatCurrency(globalCalcData.companyOfferDp || dpVal));
                 setVal("bfFinalDp", formatCurrency(dpVal));
                 const outstandingVal = Math.max(0, cashPriceVal - dpVal);
                 setVal("bfOutstanding", formatCurrency(outstandingVal));
@@ -4170,6 +4173,7 @@
                 setVal("bfPkgRow2", "Special Note: Short-Term Cash Sale (0% Profit - Special Approval Attached)");
                 setVal("bfFinalEmiNote", "Special Approval Required");
             } else {
+                setVal("bfCompanyDp", "");
                 setVal("bfFinalDp", "");
                 setVal("bfOutstanding", "");
                 setVal("bfEmi", "");
@@ -4240,81 +4244,71 @@
                     setVal("bfOutstanding", formatCurrency(base29 - globalCalcData.dpAmount));
                 }
             }
+            const companyDpVal = globalCalcData.companyOfferDp || globalCalcData.dpAmount || 0;
+            setVal("bfCompanyDp", companyDpVal > 0 ? formatCurrency(companyDpVal) : "");
             
             // Credit Remarks/Notes logic:
-            // 1. Remove duplicate rebate note from bfVtsNote (Remarks/Notes column)
-            // 2. Clear breakdown of VTS and Registration monthly addition
+            // All comments in Credit Sales Package & Remarks/Notes start cleanly from Row 1 without blank leading rows.
             let remarksNoteRow1 = "Includes Tk. 500 VTS/Mo";
-            const pkgRow1Text = globalCalcData.isCashEmi
-                ? `Cash EMI Package (${globalCalcData.months} Months)`
-                : (globalCalcData.isEarlyClosure
-                    ? `60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause`
-                    : (globalCalcData.isCustomEmi 
-                        ? `Custom EMI Package (${globalCalcData.months} Months)`
-                        : (globalCalcData.deviationNote || "")));
-            
             if (globalCalcData.selectedRegOption === 'emi' && globalCalcData.regCost > 0) {
                 const regPerMo = globalCalcData.months > 0 ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
                 remarksNoteRow1 = `Includes VTS: Tk. 500/Mo + Reg: Tk. ${formatNumberOnly(regPerMo)}/Mo`;
             }
-            
+
+            const pkgRows = [];
+            const remarkRows = [];
+            const isLastEmiReg = (globalCalcData.selectedRegOption === 'last_emi');
+
             if (globalCalcData.isCashEmi) {
-                setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi));
-                setVal("bfEmiMonths", (globalCalcData.months || "") + " Months");
-                setVal("bfPkgRow1", pkgRow1Text);
-                setVal("bfVtsNote", remarksNoteRow1);
-                setVal("bfPkgRow2", `Offer Price (Cash): Tk. ${formatNumberOnly(globalCalcData.offerPrice || globalCalcData.cashPrice)} | Neg. Price: Tk. ${formatNumberOnly(globalCalcData.negotiationPrice || globalCalcData.totalPrice)}`);
-                setVal("bfFinalEmiNote", globalCalcData.regPkgNote2 || "");
+                setVal("bfEmi", formatCurrency(isLastEmiReg ? globalCalcData.emi : globalCalcData.effectiveEmi));
+                setVal("bfEmiMonths", isLastEmiReg ? ("1 to " + (globalCalcData.months - 1) + " Months") : ((globalCalcData.months || "") + " Months"));
+                // Cash EMI package name is intentionally omitted from Credit Sales Package; start comments at Row 1
+                pkgRows.push(`Offer Price (Cash): Tk. ${formatNumberOnly(globalCalcData.offerPrice || globalCalcData.cashPrice)} | Neg. Price: Tk. ${formatNumberOnly(globalCalcData.negotiationPrice || globalCalcData.totalPrice)}`);
+                if (isLastEmiReg) {
+                    pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                }
+                remarkRows.push(remarksNoteRow1);
+                if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
             } else if (globalCalcData.isEarlyClosure) {
                 setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi_60M));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.ecMonths - 1) + " Months");
-                setVal("bfPkgRow1", pkgRow1Text);
-                setVal("bfVtsNote", `Total Rebate from 60M: -Tk. ${formatNumberOnly(globalCalcData.ecRebate)} (Includes Tk. 500 VTS/Mo)`);
-                setVal("bfPkgRow2", `Last (${globalCalcData.ecMonths}th) Settlement Installment: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
-                setVal("bfFinalEmiNote", `Regular Monthly Installment (1 to ${globalCalcData.ecMonths - 1}M): ${formatCurrency(globalCalcData.effectiveEmi_60M)}`);
+                pkgRows.push(`60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause`);
+                pkgRows.push(`Last (${globalCalcData.ecMonths}th) Settlement Installment: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
+                remarkRows.push(`Total Rebate from 60M: -Tk. ${formatNumberOnly(globalCalcData.ecRebate)} (Includes Tk. 500 VTS/Mo)`);
+                remarkRows.push(`Regular Monthly Installment (1 to ${globalCalcData.ecMonths - 1}M): ${formatCurrency(globalCalcData.effectiveEmi_60M)}`);
             } else if (globalCalcData.isCustomEmi) {
                 const regPerMonth = globalCalcData.selectedRegOption === 'emi' ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
                 setVal("bfEmi", formatCurrency(globalCalcData.customEmi + regPerMonth));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.months - 1) + " Months");
-                setVal("bfPkgRow1", pkgRow1Text);
-                setVal("bfVtsNote", remarksNoteRow1);
-                setVal("bfPkgRow2", "Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
-                setVal("bfFinalEmiNote", globalCalcData.regPkgNote2 || "");
-            } else if (globalCalcData.selectedRegOption === 'last_emi') {
+                pkgRows.push(`Custom EMI Package (${globalCalcData.months} Months)`);
+                pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                remarkRows.push(remarksNoteRow1);
+                if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
+            } else if (isLastEmiReg) {
                 setVal("bfEmi", formatCurrency(globalCalcData.emi));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.months - 1) + " Months");
-                setVal("bfPkgRow1", pkgRow1Text);
-                setVal("bfVtsNote", remarksNoteRow1);
-                setVal("bfPkgRow2", "Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
-                setVal("bfFinalEmiNote", globalCalcData.regPkgNote2 || "");
+                if (globalCalcData.deviationNote) pkgRows.push(globalCalcData.deviationNote);
+                pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                remarkRows.push(remarksNoteRow1);
+                if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
             } else {
                 setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi));
                 setVal("bfEmiMonths", (globalCalcData.months || "") + " Months");
-                setVal("bfPkgRow1", pkgRow1Text);
-                setVal("bfVtsNote", remarksNoteRow1);
-                setVal("bfPkgRow2", globalCalcData.regPkgNote2 || "");
-                setVal("bfFinalEmiNote", "");
+                if (globalCalcData.deviationNote) pkgRows.push(globalCalcData.deviationNote);
+                if (globalCalcData.regPkgNote2) pkgRows.push(globalCalcData.regPkgNote2);
+                remarkRows.push(remarksNoteRow1);
             }
 
             if (globalCalcData.isGraceApplied && globalCalcData.graceDays > 0) {
-                if (!globalCalcData.isCustomEmi && !globalCalcData.isEarlyClosure && globalCalcData.selectedRegOption !== 'last_emi') {
-                    setVal("bfEmiMonths", (globalCalcData.months || "") + " Months");
-                }
-                const graceNoteEng = `1st Installment starts: ${globalCalcData.graceDays} days after delivery`;
-                
-                const finalNoteEl = document.getElementById("bfFinalEmiNote");
-                const finalNoteVal = finalNoteEl ? (finalNoteEl.value || finalNoteEl.innerText || "").trim() : "";
-                if (!finalNoteVal) {
-                    setVal("bfFinalEmiNote", graceNoteEng);
-                    setVal("bfNoteRow3", "");
-                } else {
-                    setVal("bfNoteRow3", graceNoteEng);
-                }
-                setVal("bfPkgRow3", "");
-            } else {
-                setVal("bfPkgRow3", "");
-                setVal("bfNoteRow3", "");
+                remarkRows.push(`1st Installment starts: ${globalCalcData.graceDays} days after delivery`);
             }
+
+            setVal("bfPkgRow1", pkgRows[0] || "");
+            setVal("bfPkgRow2", pkgRows[1] || "");
+            setVal("bfPkgRow3", pkgRows[2] || "");
+            setVal("bfVtsNote", remarkRows[0] || "");
+            setVal("bfFinalEmiNote", remarkRows[1] || "");
+            setVal("bfNoteRow3", remarkRows[2] || "");
             setVal("bfLocation", "Dhaka");
             updateBfRegNote();
 
