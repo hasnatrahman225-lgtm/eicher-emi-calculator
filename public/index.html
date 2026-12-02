@@ -2929,37 +2929,37 @@
 
         let comparisonHTML = "";
         if (isCashEmi) {
-            const devBadge = deviation > 0
-                ? `<span style="color:#b91c1c;"><strong>📈 Positive Deviation: +${formatCurrency(deviation)}</strong></span>`
-                : (deviation < 0
-                    ? `<span style="color:#047857;"><strong>📉 Negative Deviation: -${formatCurrency(Math.abs(deviation))}</strong></span>`
-                    : `<span style="color:#065f46;"><strong>✅ Standard 12M Cash EMI Matched (No Deviation)</strong></span>`);
+            const devBadge = deviation < 0
+                ? `<span style="color:#047857;"><strong>🎉 Positive Deviation (Customer Profit): -${formatCurrency(Math.abs(deviation))} সাশ্রয়</strong></span>`
+                : (deviation > 0
+                    ? `<span style="color:#b91c1c;"><strong>⚠️ Negative Deviation (Customer Loss): +${formatCurrency(deviation)} বেশি</strong></span>`
+                    : `<span style="color:#065f46;"><strong>✅ Standard Price Matched (No Deviation)</strong></span>`);
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #059669; border-radius:8px; color:#065f46; font-size:15px;">
                     <strong>✨ ক্যাশ ইএমআই প্যাকেজ (${months} মাস @ ${effectiveInterestRate}% বাৎসরিক মুনাফা):</strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
                         • অফার প্রাইস (ক্যাশ প্রাইস): <strong>${formatCurrency(baseVehiclePrice)}</strong> টাকা<br>
-                        • স্ট্যান্ডার্ড ১২ মাস ক্যাশ ইএমআই প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> টাকা<br>
+                        • Standard Price (১২ মাস ক্যাশ ইএমআই): <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> টাকা<br>
                         • <strong>ফাইনাল নেগোসিয়েশন প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> টাকা</strong> (${devBadge})<br>
                         • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> (${((dpAmount / baseVehiclePrice) * 100).toFixed(1)}%) | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong> টাকা<br>
                         • মাসিক কিস্তি (EMI): <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
-                        • <em>বায়ার ফর্মে কোম্পানির অফার প্রাইস হিসেবে <strong>${formatCurrency(baseVehiclePrice)}</strong> এবং ফাইনাল প্রাইস হিসেবে <strong>${formatCurrency(totalPrice)}</strong> প্রদর্শিত হবে।</em>
+                        • <em>ডাউন পেমেন্ট বা টেনিউর (মাস) কম বা বেশি করার কারণে প্রাইস ${deviation < 0 ? 'কমেছে (কাস্টমারের লাভ)' : (deviation > 0 ? 'বেড়েছে (কাস্টমারের অতিরিক্ত খরচ)' : 'অপরিবর্তিত রয়েছে')}। বায়ার ফর্মে কোম্পানির অফার প্রাইস হিসেবে <strong>${formatCurrency(baseVehiclePrice)}</strong> এবং ফাইনাল প্রাইস হিসেবে <strong>${formatCurrency(totalPrice)}</strong> প্রদর্শিত হবে।</em>
                     </span>
                 </div>
             `;
         } else if (isCustomEmi) {
-            const devText = deviation > 0
-                ? `📈 Positive Deviation: <strong>+${formatCurrency(deviation)}</strong>`
-                : (deviation < 0 ? `📉 Negative Deviation: <strong>-${formatCurrency(Math.abs(deviation))}</strong>` : `✅ No Deviation (০ টাকা)`);
+            const devText = deviation < 0
+                ? `<span style="color:#047857;">🎉 Positive Deviation (Customer Profit): <strong>-${formatCurrency(Math.abs(deviation))} সাশ্রয়</strong></span>`
+                : (deviation > 0 ? `<span style="color:#b91c1c;">⚠️ Negative Deviation (Customer Loss): <strong>+${formatCurrency(deviation)} বেশি</strong></span>` : `✅ No Deviation (০ টাকা)`);
             comparisonHTML = `
                 <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1e40af; font-size:15px;">
                     <strong>✨ কাস্টম ইএমআই প্যাকেজ (${effectiveInterestRate}% ফ্ল্যাট প্রফিট অনুমোদিত):</strong><br>
                     <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
-                        • প্যাকেজ এক্সেল বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                        • Standard Price: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
                         • ফাইনাল অনুমোদিত প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (${devText})<br>
                         • ১ থেকে ${months-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(customEmi)}</strong><br>
                         • শেষ (${months} তম) মাসের কিস্তি: <strong>${formatCurrency(effectiveFinalMonthEmi)}</strong><br>
-                        • <em>এই নির্ধারিত প্রাইসটি বায়ার ফর্মে ফাইনাল প্রাইস হিসেবে প্রদর্শিত হবে।</em>
+                        • <em>ডাউন পেমেন্ট বা টেনিউর (মাস) কম বা বেশি করার কারণে প্রাইস ${deviation < 0 ? 'কমেছে (কাস্টমারের লাভ)' : (deviation > 0 ? 'বেড়েছে (কাস্টমারের অতিরিক্ত খরচ)' : 'অপরিবর্তিত রয়েছে')}। এই নির্ধারিত প্রাইসটি বায়ার ফর্মে ফাইনাল প্রাইস হিসেবে প্রদর্শিত হবে।</em>
                     </span>
                 </div>
             `;
@@ -2975,19 +2975,19 @@
             const ec29Rebate = Math.max(0, totalPrice - ec29Price);
             const ec29LastEmi = Math.max(0, Math.round(((ec29Price - dpAmount) + (29 * 500) + regAdd) - (effectiveEmi * 28)));
 
-            const base60DevNote = deviation > 0
-                ? `📈 Positive Deviation (৬০ মাস বেস থেকে): <strong>+${formatCurrency(deviation)}</strong>`
-                : (deviation < 0 ? `📉 Negative Deviation (৬০ মাস বেস থেকে): <strong>-${formatCurrency(Math.abs(deviation))}</strong>` : `✅ ৬০ মাস এক্সেল বেস প্রাইস অনুযায়ী (No Deviation)`);
+            const base60DevNote = deviation < 0
+                ? `<span style="color:#047857;">🎉 Positive Deviation (Customer Profit): <strong>-${formatCurrency(Math.abs(deviation))} সাশ্রয়</strong></span> (ডাউন পেমেন্ট বা টেনিউর পরিবর্তনের কারণে দাম কমেছে)`
+                : (deviation > 0 ? `<span style="color:#b91c1c;">⚠️ Negative Deviation (Customer Loss): <strong>+${formatCurrency(deviation)} বেশি</strong></span> (ডাউন পেমেন্ট বা টেনিউর পরিবর্তনের কারণে দাম বেড়েছে)` : `✅ Standard Price অনুযায়ী (No Deviation)`);
 
             if (isEarlyClosure) {
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#14532d; font-size:15px;">
                         <strong>✨ কন্ডিশনাল ইএমআই — ${ecMonths} মাসে ক্লোজিং পলিসি (৮% প্রফিট + ১০,০০০ টাকা):</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
-                            • ৬০ মাসের ক্যালকুলেটেড রেগুলার প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> | মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong><br>
+                            • Standard Price (৬০ মাস): <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> | ৬০ মাসের ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
                             • ${base60DevNote}<br>
                             • <strong>${ecMonths} মাসে স্পেশাল ৮% পলিসিতে কাস্টমারের মোট পেমেন্ট (মূল্য): <strong>${formatCurrency(ecTotalPrice)}</strong> টাকা</strong><br>
-                            • ৬০ মাসের তুলনায় রিবেট / ছাড়: <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
+                            • ৬০ মাসের তুলনায় কাস্টমারের লাভ / সাশ্রয় (Rebate): <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
                             • ১ থেকে ${ecMonths-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             • <strong>${ecMonths}তম (শেষ) মাসের ফাইনাল ক্লোজিং কিস্তি: <strong>${formatCurrency(ecFinalMonthEmi)}</strong> টাকা</strong><br>
                             • <em>কাস্টমার প্রতি মাসে রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে বাকি সমুদয় টাকা পরিশোধ করে লোন ক্লোজ করবে। বায়ার ফর্মে ${ecMonths} মাসের অনুমোদিত প্রাইস প্রদর্শিত হবে।</em>
@@ -2999,53 +2999,53 @@
                     <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1e40af; font-size:15px;">
                         <strong>✨ কন্ডিশনাল / ৬০ মাসের রেগুলার প্যাকেজ (১৩.৭৫% মুনাফা):</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
-                            • ৬০ মাসের এক্সেল বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> | ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
+                            • Standard Price (৬০ মাস): <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> | ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
                             • ${base60DevNote}<br>
                             • মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #93c5fd; font-size:13px; color:#1e3a8a;">
                                 💡 <strong>আর্লি ক্লোজিং অপশন (৮% + ১০,০০০ টাকা):</strong><br>
-                                • <strong>২৪ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec24Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
-                                • <strong>২৯ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec29Price)}</strong> (রিবেট: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
+                                • <strong>২৪ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec24Price)}</strong> (সাশ্রয়: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
+                                • <strong>২৯ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec29Price)}</strong> (সাশ্রয়: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
                             </div>
                         </span>
                     </div>
                 `;
             }
         } else if (isPkgMode) {
-            if (deviation > 0) {
-                comparisonHTML = `
-                    <div style="margin-top:10px; padding:12px; background:#fef2f2; border:2px solid #ef4444; border-radius:8px; color:#991b1b; font-size:15px;">
-                        <strong>📈 Positive Deviation: +${formatCurrency(deviation)}</strong><br>
-                        <span style="font-size:13.5px; font-weight:normal; line-height:1.55;">
-                            • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
-                            • এক্সেল শিট বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
-                            • ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (+${formatCurrency(deviation)} বেশি / +${formatCurrency(diffPerMonth)}/মাস)<br>
-                            • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong><br>
-                            • <em>কম ডাউনপেমেন্ট, বেশি প্রফিট রেট বা বেশি মাসের কারণে এক্সেল বেস প্রাইসের চেয়ে দাম বেড়েছে। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
-                        </span>
-                    </div>
-                `;
-            } else if (deviation < 0) {
+            if (deviation < 0) {
                 const diff = Math.abs(deviation);
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px;">
-                        <strong>📉 Negative Deviation: -${formatCurrency(diff)}</strong><br>
+                        <strong>🎉 Positive Deviation (Customer Profit): -${formatCurrency(diff)} সাশ্রয়</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.55;">
                             • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
-                            • এক্সেল শিট বেস প্রাইস: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                            • Standard Price: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
                             • ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (-${formatCurrency(diff)} কম / -${formatCurrency(diffPerMonth)}/মাস)<br>
                             • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong><br>
-                            • <em>বেশি ডাউনপেমেন্ট, কম প্রফিট রেট বা কম মাসের কারণে এক্সেল বেস প্রাইসের চেয়ে দাম কমেছে। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
+                            • <em>ডাউন পেমেন্ট বা টেনিউর (মাস) কম বা বেশি করার কারণে প্রাইস কমেছে (কাস্টমারের লাভ/সাশ্রয়)। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
+                        </span>
+                    </div>
+                `;
+            } else if (deviation > 0) {
+                comparisonHTML = `
+                    <div style="margin-top:10px; padding:12px; background:#fef2f2; border:2px solid #ef4444; border-radius:8px; color:#991b1b; font-size:15px;">
+                        <strong>⚠️ Negative Deviation (Customer Loss): +${formatCurrency(deviation)} বেশি</strong><br>
+                        <span style="font-size:13.5px; font-weight:normal; line-height:1.55;">
+                            • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
+                            • Standard Price: <strong>${formatCurrency(pkgBaseExcelPrice)}</strong><br>
+                            • ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong> (+${formatCurrency(deviation)} বেশি / +${formatCurrency(diffPerMonth)}/মাস)<br>
+                            • ডাউনপেমেন্ট: <strong>${formatCurrency(dpAmount)}</strong> | লোন ব্যালেন্স: <strong>${formatCurrency(totalLoan)}</strong><br>
+                            • <em>ডাউন পেমেন্ট বা টেনিউর (মাস) কম বা বেশি করার কারণে প্রাইস বেড়েছে (কাস্টমারের অতিরিক্ত খরচ/লস)। বায়ার ফর্মে ${formatCurrency(totalPrice)} প্রদর্শিত হবে।</em>
                         </span>
                     </div>
                 `;
             } else {
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#eff6ff; border:2px solid #3b82f6; border-radius:8px; color:#1d4ed8; font-size:15px;">
-                        <strong>✅ Standard Package Price Matched — No Deviation (০ টাকা)</strong><br>
+                        <strong>✅ Standard Price Matched — No Deviation (০ টাকা)</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.5;">
                             • প্যাকেজ: <strong>${packageLabel}</strong> (${months} মাস @ ${effectiveInterestRate}%)<br>
-                            • এক্সেল বেস প্রাইস ও ক্যালকুলেটেড প্রাইস সমান: <strong>${formatCurrency(totalPrice)}</strong>
+                            • Standard Price ও ক্যালকুলেটেড প্রাইস সমান: <strong>${formatCurrency(totalPrice)}</strong>
                         </span>
                     </div>
                 `;
