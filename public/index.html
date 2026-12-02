@@ -1262,6 +1262,12 @@
                 <input type="text" id="packageBasePrice" placeholder="Select model & package" readonly style="background-color: #f1f5f9; cursor: not-allowed; color: #0f766e; font-weight: bold;">
             </div>
 
+            <div class="form-group" id="cashQuantityGroup" style="display: none;">
+                <label for="cashQuantity">Vehicle Quantity (গাড়ির সংখ্যা)</label>
+                <input type="number" id="cashQuantity" value="1" min="1" step="1" placeholder="1" oninput="onCashQuantityInput()">
+                <small style="display: block; margin-top: 4px; color: #047857; font-size: 12px;">একের অধিক গাড়ি ক্যাশে কিনলে সংখ্যা লিখুন — মোট দাম অটো কনসোলিডেট হবে।</small>
+            </div>
+
             <div class="form-group" id="priceGroup" style="display: none;">
                 <label for="price">Credit Price (MRP) - Tk.</label>
                 <input type="number" id="price" placeholder="Select model" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
@@ -1595,6 +1601,8 @@
         const isPkgRole = (role === "Admin" || role === "Division");
         const pkgGroup = document.getElementById("packageGroup");
         const pkgBasePriceGroup = document.getElementById("packageBasePriceGroup");
+        const cashQtyGroup = document.getElementById("cashQuantityGroup");
+        const cashQtyEl = document.getElementById("cashQuantity");
         const pkgSelect = document.getElementById("packageSelect");
         const regTypeGroup = document.getElementById("regTypeGroup");
         const dpGroup = document.getElementById("dpGroup");
@@ -1605,6 +1613,8 @@
         const graceGroup = document.getElementById("gracePeriodGroup");
 
         if (pkgSelect) pkgSelect.value = "";
+        if (cashQtyGroup) cashQtyGroup.style.display = "none";
+        if (cashQtyEl) cashQtyEl.value = "1";
         clearCalculationResults();
 
         if (isPkgRole) {
@@ -2097,6 +2107,18 @@
         }
     }
 
+    function onCashQuantityInput() {
+        const resEl = document.getElementById("results");
+        if (resEl && resEl.style.display !== "none") {
+            const raw = document.getElementById("cashQuantity")?.value.trim();
+            if (raw && parseInt(raw, 10) >= 1) {
+                calculate();
+            } else {
+                clearCalculationResults();
+            }
+        }
+    }
+
     function onPackageChange() {
         clearCalculationResults();
         const pkg = document.getElementById("packageSelect")?.value || "";
@@ -2106,6 +2128,8 @@
         const pkgBasePriceGroup = document.getElementById("packageBasePriceGroup");
         const pkgBasePriceLabel = document.getElementById("packageBasePriceLabel");
         const pkgBasePriceInp = document.getElementById("packageBasePrice");
+        const cashQtyGroup = document.getElementById("cashQuantityGroup");
+        const cashQtyEl = document.getElementById("cashQuantity");
         const dpGroup = document.getElementById("dpGroup");
         const interestGroup = document.getElementById("interestGroup");
         const durationGroup = document.getElementById("durationGroup");
@@ -2117,6 +2141,8 @@
 
         if (!pkg || !data) {
             if (pkgBasePriceGroup) pkgBasePriceGroup.style.display = "none";
+            if (cashQtyGroup) cashQtyGroup.style.display = "none";
+            if (cashQtyEl) cashQtyEl.value = "1";
             if (dpGroup) dpGroup.style.display = "none";
             if (interestGroup) interestGroup.style.display = "none";
             if (durationGroup) durationGroup.style.display = "none";
@@ -2141,8 +2167,10 @@
         const customEmiEl = document.getElementById("customEmi");
 
         if (pkg === "cash") {
-            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Cash Price - Tk.";
+            if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Cash Price (Per Unit) - Tk.";
             if (pkgBasePriceInp) pkgBasePriceInp.value = applicableCashPrice ? formatCurrency(applicableCashPrice) : "N/A";
+            if (cashQtyGroup) cashQtyGroup.style.display = "block";
+            if (cashQtyEl && (!cashQtyEl.value || parseInt(cashQtyEl.value, 10) < 1)) cashQtyEl.value = "1";
             if (dpGroup) dpGroup.style.display = "none";
             if (interestGroup) interestGroup.style.display = "none";
             if (durationGroup) durationGroup.style.display = "none";
@@ -2157,6 +2185,8 @@
             return;
         }
 
+        if (cashQtyGroup) cashQtyGroup.style.display = "none";
+        if (cashQtyEl) cashQtyEl.value = "1";
         if (dpGroup) dpGroup.style.display = "block";
         if (interestGroup) interestGroup.style.display = "block";
         if (durationGroup) durationGroup.style.display = "block";
@@ -2566,28 +2596,46 @@
 
         // If Cash package or no duration is entered (months === 0 or isNaN), treat as Cash Sale:
         if ((isPkgMode && selectedPackage === "cash") || !months || months <= 0) {
-            const totalPrice = applicableCashPrice;
+            const cashQtyInput = document.getElementById("cashQuantity");
+            const parsedQty = cashQtyInput ? parseInt(cashQtyInput.value, 10) : 1;
+            const qty = (isPkgMode && selectedPackage === "cash" && !isNaN(parsedQty) && parsedQty >= 1) ? parsedQty : 1;
+            if (cashQtyInput && isPkgMode && selectedPackage === "cash") {
+                cashQtyInput.value = qty;
+            }
+            const unitCashPrice = applicableCashPrice;
+            const totalPrice = unitCashPrice * qty;
             const totalInterest = 0;
             const emi = 0;
-            const emiDisplayText = "Tk. 0 (Cash Deal)";
+            const emiDisplayText = qty > 1 ? `${qty} Units (Cash)` : "Tk. 0 (Cash Deal)";
             const finalMonthEmi = 0;
             const isCustomEmi = false;
             const customEmi = 0;
-            const deviationNote = "Cash Sale Deal (100% Payment)";
+            const deviationNote = qty > 1
+                ? `Cash Sale Deal (${qty} Units × ${formatCurrency(unitCashPrice)})`
+                : "Cash Sale Deal (100% Payment)";
             
-            let regCost = selectedRegCostVal;
+            let regCostPerUnit = selectedRegCostVal;
+            let regCost = regCostPerUnit * qty;
             let processingFee = (data && data.processingFee) ? data.processingFee : 0;
             
-            let explanationHTML = `
+            let explanationHTML = qty > 1 ? `
                 <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px; text-align:center;">
-                    <strong>💵 Cash Price Deal: ${formatCurrency(applicableCashPrice)}</strong><br>
+                    <strong>💵 Consolidated Cash Price (${qty} Units): ${formatCurrency(totalPrice)}</strong><br>
+                    <span style="font-size:13.5px; font-weight:normal; color:#065f46; line-height:1.6;">
+                        • প্রতি গাড়ির ক্যাশ প্রাইস (Unit Price): <strong>${formatCurrency(unitCashPrice)}</strong> × <strong>${qty}</strong> টি গাড়ি = মোট <strong>${formatCurrency(totalPrice)}</strong><br>
+                        (ফুল ক্যাশ সেল — বায়ার ফর্মে ${qty}টি গাড়ির মোট প্রাইস কনসোলিডেট হয়ে বসবে)।
+                    </span>
+                </div>
+            ` : `
+                <div style="margin-top:10px; padding:12px; background:#ecfdf5; border:2px solid #10b981; border-radius:8px; color:#047857; font-size:15px; text-align:center;">
+                    <strong>💵 Cash Price Deal: ${formatCurrency(unitCashPrice)}</strong><br>
                     <span style="font-size:13px; font-weight:normal; color:#065f46;">(ফুল ক্যাশ সেল - বায়ার ফর্মে ডাউন পেমেন্ট ও Finance By যোগ হবে না)।</span>
                 </div>
             `;
             
             document.getElementById("results").style.display = "block";
             const resPriceTitle = document.querySelector("#results .result-card:nth-child(1) h4");
-            if (resPriceTitle) resPriceTitle.innerText = "Cash Price";
+            if (resPriceTitle) resPriceTitle.innerText = qty > 1 ? `Cash Price (${qty} Units)` : "Cash Price";
             document.getElementById("resTotalPrice").innerText = formatCurrency(totalPrice);
             document.getElementById("resEmi").innerHTML = emiDisplayText;
             document.getElementById("resInterest").innerText = formatCurrency(0);
@@ -2602,10 +2650,12 @@
                 isPackageMode: isPkgMode,
                 selectedPackage: isPkgMode ? "cash" : "cash",
                 packageLabel: "Cash Sale",
+                quantity: qty,
+                unitCashPrice: unitCashPrice,
                 pkgBaseExcelPrice: totalPrice,
                 price: price,
-                cashPrice: applicableCashPrice,
-                standardCreditPrice: applicableCashPrice,
+                cashPrice: totalPrice,
+                standardCreditPrice: totalPrice,
                 calculatedTotalPrice: totalPrice,
                 totalInterest: 0,
                 totalPrice: totalPrice,
@@ -2619,11 +2669,12 @@
                 selectedRegTypeKey: selectedRegTypeKey,
                 selectedRegTypeLabel: selectedRegTypeLabel,
                 regCosts: (data && data.regCosts) ? data.regCosts : null,
+                regCostPerUnit: regCostPerUnit,
                 regCost: regCost,
                 processingFee: processingFee,
                 effectiveEmi: 0,
                 effectiveFinalMonthEmi: 0,
-                initialPayment: applicableCashPrice,
+                initialPayment: totalPrice,
                 regNote: "Not Included",
                 regPkgNote1: "",
                 regPkgNote2: "",
@@ -3372,7 +3423,7 @@
                 <div>Model: </div><input type="text" class="print-input dotted-input" id="bfModel" style="flex: 1;">
                 <div style="margin-left: 8px;">WB:</div><input type="text" class="print-input dotted-input" style="width: 90px;">
                 <div style="margin-left: 8px;">Color:</div><input type="text" class="print-input dotted-input" style="width: 90px;">
-                <div style="margin-left: 8px;">Quantity:</div><input type="text" class="print-input dotted-input" style="width: 60px;">
+                <div style="margin-left: 8px;">Quantity:</div><input type="text" class="print-input dotted-input" id="bfQuantity" style="width: 65px; text-align: center; font-weight: bold;">
                 <div style="margin-left: 8px;">Product:<span style="text-decoration: underline;">LMD</span>/HD/SCV</div>
             </div>
 
@@ -3395,7 +3446,7 @@
                         <td><input type="text" class="print-input" id="bfCompanyTotal" style="width: 95%; text-align: center;"></td>
                         <td><input type="text" class="print-input" style="width: 95%; text-align: center;"></td>
                         <td><input type="text" class="print-input" id="bfFinalTotal" style="width: 95%; text-align: center; font-weight: bold;"></td>
-                        <td></td>
+                        <td><input type="text" class="print-input" id="bfTotalPriceRemark" style="width: 95%; text-align: center; font-size: 11px;"></td>
                     </tr>
                     <tr>
                         <td>2.</td>
@@ -4011,7 +4062,14 @@
                 baseNote = `${formatCurrency(regCostForType)} (Not Included)`;
             }
         } else {
-            baseNote = regCostForType > 0 ? `${formatCurrency(regCostForType)} (Not Included)` : "Not Included";
+            const qty = (globalCalcData.quantity && globalCalcData.quantity > 1) ? globalCalcData.quantity : 1;
+            if (regCostForType > 0) {
+                baseNote = qty > 1
+                    ? `${formatCurrency(regCostForType * qty)} (${formatCurrency(regCostForType)}/Unit × ${qty}, Not Included)`
+                    : `${formatCurrency(regCostForType)} (Not Included)`;
+            } else {
+                baseNote = "Not Included";
+            }
         }
 
         const el = document.getElementById("bfRegNotes");
@@ -4053,9 +4111,12 @@
         const custCb = document.getElementById("bfRegPayCustomer");
 
         if (type === "cash") {
-            const cashPriceVal = globalCalcData.cashPrice || globalCalcData.price;
+            const qty = (globalCalcData.quantity && globalCalcData.quantity > 1) ? globalCalcData.quantity : 1;
+            const unitCashVal = globalCalcData.unitCashPrice || globalCalcData.cashPrice || globalCalcData.price;
+            const cashPriceVal = (qty > 1) ? (unitCashVal * qty) : (globalCalcData.cashPrice || globalCalcData.price);
             setVal("bfCompanyTotal", formatCurrency(cashPriceVal));
             setVal("bfFinalTotal", formatCurrency(cashPriceVal));
+            setVal("bfTotalPriceRemark", qty > 1 ? `${formatNumberOnly(unitCashVal)} × ${qty} Units` : "");
             setVal("bfFinanceBy", "");
             if (runnerCb) runnerCb.checked = false;
             if (custCb) custCb.checked = true;
@@ -4083,8 +4144,8 @@
                 setVal("bfEmi", "");
                 setVal("bfEmiMonths", "");
                 setVal("bfProcessingNotes", "");
-                setVal("bfPkgRow1", "");
-                setVal("bfVtsNote", "");
+                setVal("bfPkgRow1", qty > 1 ? `Consolidated Cash Sale: ${qty} Units × ${formatCurrency(unitCashVal)}/Unit` : "");
+                setVal("bfVtsNote", qty > 1 ? `Total Cash Price: ${formatCurrency(cashPriceVal)}` : "");
                 setVal("bfPkgRow2", "");
                 setVal("bfFinalEmiNote", "");
             }
@@ -4098,9 +4159,13 @@
             setVal("bfP2CreditReg", "");
             setVal("bfP2CreditProcessing", "");
             setVal("bfP2CreditTotal", "");
-            setVal("bfP2CashCalculationArea", `Vehicle Cash Price: Tk. ${formatNumberOnly(cashPriceVal)}\nDown Payment / Booking: Tk. ${formatNumberOnly(globalCalcData.dpAmount || 0)}\nBalance Payable: Tk. ${formatNumberOnly(Math.max(0, cashPriceVal - (globalCalcData.dpAmount || 0)))}`);
+            const cashBreakdown = qty > 1
+                ? `Unit Cash Price: Tk. ${formatNumberOnly(unitCashVal)} × ${qty} Units\nTotal Cash Price: Tk. ${formatNumberOnly(cashPriceVal)}\nDown Payment / Booking: Tk. ${formatNumberOnly(globalCalcData.dpAmount || 0)}\nBalance Payable: Tk. ${formatNumberOnly(Math.max(0, cashPriceVal - (globalCalcData.dpAmount || 0)))}`
+                : `Vehicle Cash Price: Tk. ${formatNumberOnly(cashPriceVal)}\nDown Payment / Booking: Tk. ${formatNumberOnly(globalCalcData.dpAmount || 0)}\nBalance Payable: Tk. ${formatNumberOnly(Math.max(0, cashPriceVal - (globalCalcData.dpAmount || 0)))}`;
+            setVal("bfP2CashCalculationArea", cashBreakdown);
         } else {
             // Credit Mode / Cash EMI Mode
+            setVal("bfTotalPriceRemark", "");
             setVal("bfFinanceBy", "Runner Motors PLC");
             const isAnyRegOptionSelected = ['dp', 'emi', 'last_emi'].includes(globalCalcData.selectedRegOption);
             if (custCb) custCb.checked = isAnyRegOptionSelected;
@@ -4270,6 +4335,11 @@
             
             const bfModelEl = document.getElementById("bfModel");
             if (bfModelEl) bfModelEl.value = modelName;
+            const bfQtyEl = document.getElementById("bfQuantity");
+            if (bfQtyEl) {
+                const calcQty = (globalCalcData.quantity && globalCalcData.quantity > 1) ? globalCalcData.quantity : 1;
+                bfQtyEl.value = calcQty > 1 ? `${calcQty} Units` : "1 Unit";
+            }
 
             // Sync selected Registration & Insurance type
             const bfRegSel = document.getElementById("bfRegCoveredType");
