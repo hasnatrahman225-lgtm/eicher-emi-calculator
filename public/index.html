@@ -4211,8 +4211,9 @@
                 setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
                 setVal("bfOutstanding", formatCurrency(negPrice - globalCalcData.dpAmount));
             } else if (globalCalcData.isEarlyClosure) {
+                const offer60Base = globalCalcData.pkgBaseExcelPrice || globalCalcData.totalPrice;
                 const regular60Price = globalCalcData.totalPrice;
-                setVal("bfCompanyTotal", formatCurrency(regular60Price));
+                setVal("bfCompanyTotal", formatCurrency(offer60Base));
                 setVal("bfFinalTotal", formatCurrency(regular60Price));
                 setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
                 setVal("bfOutstanding", formatCurrency(regular60Price - globalCalcData.dpAmount));
@@ -4225,20 +4226,11 @@
                 setVal("bfOutstanding", formatCurrency(finalPrice - globalCalcData.dpAmount));
             } else {
                 const base29 = globalCalcData.base29Price || globalCalcData.standardCreditPrice || globalCalcData.totalPrice;
-                const isPriceChanged = globalCalcData.isPriceChanged || globalCalcData.isCustomEmi || (globalCalcData.totalPrice > base29) || (globalCalcData.months > 29);
-                
-                if (isPriceChanged) {
-                    const finalPrice = globalCalcData.totalPrice;
-                    setVal("bfCompanyTotal", formatCurrency(finalPrice));
-                    setVal("bfFinalTotal", formatCurrency(finalPrice));
-                    setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
-                    setVal("bfOutstanding", formatCurrency(finalPrice - globalCalcData.dpAmount));
-                } else {
-                    setVal("bfCompanyTotal", formatCurrency(base29));
-                    setVal("bfFinalTotal", formatCurrency(base29));
-                    setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
-                    setVal("bfOutstanding", formatCurrency(base29 - globalCalcData.dpAmount));
-                }
+                const finalPrice = globalCalcData.totalPrice || base29;
+                setVal("bfCompanyTotal", formatCurrency(base29));
+                setVal("bfFinalTotal", formatCurrency(finalPrice));
+                setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
+                setVal("bfOutstanding", formatCurrency(finalPrice - globalCalcData.dpAmount));
             }
             const companyDpVal = globalCalcData.companyOfferDp || globalCalcData.dpAmount || 0;
             setVal("bfCompanyDp", companyDpVal > 0 ? formatCurrency(companyDpVal) : "");
