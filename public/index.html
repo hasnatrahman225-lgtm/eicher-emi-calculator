@@ -1309,7 +1309,7 @@
 
             <div class="form-group" id="earlyClosureGroup" style="display: none; background: #f0fdf4; border: 1.5px solid #16a34a; border-radius: 8px; padding: 10px 12px; margin-top: 10px; margin-bottom: 5px;">
                 <label style="font-size: 13.5px; font-weight: bold; color: #166534; margin-bottom: 6px; display: block;">
-                    ⚡ কন্ডিশনাল আর্লি ক্লোজিং পলিসি (৮% স্পেশাল রেট + ১০,০০০ টাকা):
+                    ⚡ কন্ডিশনাল আর্লি ক্লোজিং পলিসি (৮% স্পেশাল রেট):
                 </label>
                 <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #14532d; font-weight: 500;">
@@ -2031,10 +2031,8 @@
         if (!data) return 0;
         if (userRole === "Admin" || userRole === "Division") {
             return data.cashPriceDiv || data.cashPrice || 0;
-        } else if (userRole === "Area Manager") {
-            return data.cashPriceArea || data.cashPriceDiv || data.cashPrice || 0;
         } else {
-            return data.cashPriceSalesUnit || data.cashPriceArea || data.cashPriceDiv || data.cashPrice || 0;
+            return data.cashPriceArea || data.cashPriceDiv || data.cashPrice || 0;
         }
     }
 
@@ -3059,7 +3057,7 @@
             if (isEarlyClosure) {
                 comparisonHTML = `
                     <div style="margin-top:10px; padding:12px; background:#f0fdf4; border:2px solid #16a34a; border-radius:8px; color:#14532d; font-size:15px;">
-                        <strong>✨ কন্ডিশনাল ইএমআই — ${ecMonths} মাসে ক্লোজিং পলিসি (৮% প্রফিট + ১০,০০০ টাকা):</strong><br>
+                        <strong>✨ কন্ডিশনাল ইএমআই — ${ecMonths} মাসে ক্লোজিং পলিসি (৮% প্রফিট):</strong><br>
                         <span style="font-size:13.5px; font-weight:normal; line-height:1.6;">
                             • Standard Price (৬০ মাস): <strong>${formatCurrency(pkgBaseExcelPrice)}</strong> | ৬০ মাসের ক্যালকুলেটেড প্রাইস: <strong>${formatCurrency(totalPrice)}</strong><br>
                             • ${base60DevNote}<br>
@@ -3067,7 +3065,7 @@
                             • ৬০ মাসের তুলনায় কাস্টমারের লাভ / সাশ্রয় (Rebate): <strong>-${formatCurrency(ecRebate)} টাকা</strong><br>
                             • ১ থেকে ${ecMonths-1} তম মাস পর্যন্ত কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             • <strong>${ecMonths}তম (শেষ) মাসের ফাইনাল ক্লোজিং কিস্তি: <strong>${formatCurrency(ecFinalMonthEmi)}</strong> টাকা</strong><br>
-                            • <em>কাস্টমার প্রতি মাসে রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে বাকি সমুদয় টাকা পরিশোধ করে লোন ক্লোজ করবে। বায়ার ফর্মে ${ecMonths} মাসের অনুমোদিত প্রাইস প্রদর্শিত হবে।</em>
+                            • <em>কাস্টমার প্রতি মাসে রেগুলার কিস্তি দিয়ে যাবে এবং ${ecMonths}তম মাসে বাকি সমুদয় টাকা পরিশোধ করে লোন ক্লোজ করবে।</em>
                         </span>
                     </div>
                 `;
@@ -3080,7 +3078,7 @@
                             • ${base60DevNote}<br>
                             • মাসিক কিস্তি: <strong>${formatCurrency(effectiveEmi)}</strong> (VTS চার্জ ৫০০ টাকা সহ)<br>
                             <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #93c5fd; font-size:13px; color:#1e3a8a;">
-                                💡 <strong>আর্লি ক্লোজিং অপশন (৮% + ১০,০০০ টাকা):</strong><br>
+                                💡 <strong>আর্লি ক্লোজিং অপশন (৮% স্পেশাল পলিসি):</strong><br>
                                 • <strong>২৪ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec24Price)}</strong> (সাশ্রয়: <strong>-${formatCurrency(ec24Rebate)}</strong>) | ২৪তম শেষ কিস্তি: <strong>${formatCurrency(ec24LastEmi)}</strong><br>
                                 • <strong>২৯ মাসে ক্লোজ:</strong> মোট দাম <strong>${formatCurrency(ec29Price)}</strong> (সাশ্রয়: <strong>-${formatCurrency(ec29Rebate)}</strong>) | ২৯তম শেষ কিস্তি: <strong>${formatCurrency(ec29LastEmi)}</strong>
                             </div>
@@ -3188,10 +3186,10 @@
                 </div>
 
                 <!-- 3 Registration & Insurance Payment Options -->
-                <div style="background: #f8fafc; border: 1.5px solid #8b5cf6; border-radius: 10px; padding: 12px; margin-top: 12px; color: #1e293b;">
-                    <div style="font-weight: bold; font-size: 13px; color: #6d28d9; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-                        <span>🚗 Registration & Insurance Payment Options:</span>
-                        <span style="font-size: 11px; color: #64748b; font-weight: normal;">(Choose one${selectedRegOption !== 'none' ? ` | <a href="javascript:void(0)" onclick="clearRegOptionChoice()" style="color:#ef4444; font-weight:600; text-decoration:underline;">Clear</a>` : ''})</span>
+                <div id="regOptionsBox" style="background: #f8fafc; border: 1.5px solid #8b5cf6; border-radius: 10px; padding: 12px; margin-top: 12px; color: #1e293b;">
+                    <div style="font-weight: bold; font-size: 13px; color: #6d28d9; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span>🚗 Registration & Insurance Payment Options: <span style="color:#ef4444;">*</span></span>
+                        <span style="font-size: 11px; color: #b91c1c; font-weight: 600;">(Mandatory — যেকোনো ১টি সিলেক্ট করুন${selectedRegOption !== 'none' ? ` | <a href="javascript:void(0)" onclick="clearRegOptionChoice()" style="color:#64748b; font-weight:600; text-decoration:underline;">Clear</a>` : ''})</span>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px;">
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500;">
@@ -4092,7 +4090,7 @@
             } else if (opt === "last_emi") {
                 baseNote = `Pay with Last EMI (${globalCalcData.months}th) : ${formatCurrency(regCostForType)}`;
             } else {
-                baseNote = `${formatCurrency(regCostForType)} (Not Included)`;
+                baseNote = `${formatCurrency(regCostForType)}`;
             }
         } else {
             const qty = (globalCalcData.quantity && globalCalcData.quantity > 1) ? globalCalcData.quantity : 1;
@@ -4202,9 +4200,8 @@
             // Credit Mode / Cash EMI Mode
             setVal("bfTotalPriceRemark", "");
             setVal("bfFinanceBy", "Runner Motors PLC");
-            const isAnyRegOptionSelected = ['dp', 'emi', 'last_emi'].includes(globalCalcData.selectedRegOption);
-            if (custCb) custCb.checked = isAnyRegOptionSelected;
-            if (runnerCb) runnerCb.checked = !isAnyRegOptionSelected;
+            if (custCb) custCb.checked = true;
+            if (runnerCb) runnerCb.checked = false;
 
             if (globalCalcData.isCashEmi) {
                 const offerPrice = globalCalcData.offerPrice || globalCalcData.cashPrice;
@@ -4215,11 +4212,10 @@
                 setVal("bfOutstanding", formatCurrency(negPrice - globalCalcData.dpAmount));
             } else if (globalCalcData.isEarlyClosure) {
                 const regular60Price = globalCalcData.totalPrice;
-                const finalEarlyPrice = globalCalcData.ecTotalPrice;
                 setVal("bfCompanyTotal", formatCurrency(regular60Price));
-                setVal("bfFinalTotal", formatCurrency(finalEarlyPrice));
+                setVal("bfFinalTotal", formatCurrency(regular60Price));
                 setVal("bfFinalDp", formatCurrency(globalCalcData.dpAmount));
-                setVal("bfOutstanding", formatCurrency(finalEarlyPrice - globalCalcData.dpAmount));
+                setVal("bfOutstanding", formatCurrency(regular60Price - globalCalcData.dpAmount));
             } else if (globalCalcData.isPackageMode) {
                 const pkgBase = globalCalcData.pkgBaseExcelPrice || globalCalcData.totalPrice;
                 const finalPrice = globalCalcData.totalPrice;
@@ -4249,10 +4245,10 @@
             
             // Credit Remarks/Notes logic:
             // All comments in Credit Sales Package & Remarks/Notes start cleanly from Row 1 without blank leading rows.
-            let remarksNoteRow1 = "Includes Tk. 500 VTS/Mo";
+            let remarksNoteRow1 = "Monthly VTS Charge TK. 500 Included with EMI";
             if (globalCalcData.selectedRegOption === 'emi' && globalCalcData.regCost > 0) {
                 const regPerMo = globalCalcData.months > 0 ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
-                remarksNoteRow1 = `Includes VTS: Tk. 500/Mo + Reg: Tk. ${formatNumberOnly(regPerMo)}/Mo`;
+                remarksNoteRow1 = `Monthly VTS Charge TK. 500 & Reg TK. ${formatNumberOnly(regPerMo)} Included with EMI`;
             }
 
             const pkgRows = [];
@@ -4272,10 +4268,9 @@
             } else if (globalCalcData.isEarlyClosure) {
                 setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi_60M));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.ecMonths - 1) + " Months");
-                pkgRows.push(`60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause`);
+                pkgRows.push(`60M Contract with ${globalCalcData.ecMonths}M Early Settlement (Price TK. ${formatNumberOnly(globalCalcData.ecTotalPrice)})`);
                 pkgRows.push(`Last (${globalCalcData.ecMonths}th) Settlement Installment: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
-                remarkRows.push(`Total Rebate from 60M: -Tk. ${formatNumberOnly(globalCalcData.ecRebate)} (Includes Tk. 500 VTS/Mo)`);
-                remarkRows.push(`Regular Monthly Installment (1 to ${globalCalcData.ecMonths - 1}M): ${formatCurrency(globalCalcData.effectiveEmi_60M)}`);
+                remarkRows.push(remarksNoteRow1);
             } else if (globalCalcData.isCustomEmi) {
                 const regPerMonth = globalCalcData.selectedRegOption === 'emi' ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
                 setVal("bfEmi", formatCurrency(globalCalcData.customEmi + regPerMonth));
@@ -4349,6 +4344,15 @@
                         ? "দয়া করে First EMI After Date (সর্বোচ্চ ৬০ দিন) উল্লেখ করুন। এটি ছাড়া বায়ার ফর্ম জেনারেট হবে না।"
                         : "দয়া করে গ্রেস পিরিয়ড (Days) উল্লেখ করুন। গ্রেস পিরিয়ড ছাড়া বায়ার ফর্ম জেনারেট হবে না।");
                     if (graceDaysInput) graceDaysInput.focus();
+                    return;
+                }
+                if (globalCalcData.regCost > 0 && !['dp', 'emi', 'last_emi'].includes(globalCalcData.selectedRegOption)) {
+                    alert("কিস্তির ক্ষেত্রে Registration & Insurance Payment Options থেকে যেকোনো একটি অপশন (1. Pay with Down Payment, 2. Pay with Monthly EMI, অথবা 3. Pay with Last Installment) সিলেক্ট করা বাধ্যতামূলক। এটি সিলেক্ট না করলে বায়ার ফর্ম তৈরি হবে না।");
+                    const regBox = document.getElementById("regOptionsBox");
+                    if (regBox) {
+                        regBox.scrollIntoView({ behavior: "smooth", block: "center" });
+                        regBox.style.boxShadow = "0 0 0 3px rgba(239, 68, 68, 0.35)";
+                    }
                     return;
                 }
             }
