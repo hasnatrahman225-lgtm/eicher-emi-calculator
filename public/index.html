@@ -1648,7 +1648,9 @@
             if (interestGroup) interestGroup.style.display = (role === "Sales Unit") ? "none" : "block";
             if (durationGroup) durationGroup.style.display = "block";
             document.getElementById("customEmiGroup").style.display = "none";
-            if (cashEmiGroup) cashEmiGroup.style.display = "none";
+            if (cashEmiGroup) cashEmiGroup.style.display = "block";
+            const cashEmiCheck = document.getElementById("isCashEmiMode");
+            if (cashEmiCheck) cashEmiCheck.checked = false;
             if (graceGroup) graceGroup.style.display = "block";
             const gLabel = document.getElementById("gracePeriodLabel");
             if (gLabel) gLabel.innerHTML = 'Grace Period (Days) <span style="color: #ef4444; font-weight: bold;">*</span>';
@@ -2107,6 +2109,10 @@
         }
     }
 
+    function getCashEmiMinDpPercent() {
+        return (userRole === "Area Manager" || userRole === "Sales Unit") ? 40 : 30;
+    }
+
     function onCashQuantityInput() {
         const resEl = document.getElementById("results");
         if (resEl && resEl.style.display !== "none") {
@@ -2200,8 +2206,9 @@
             if (customEmiEl) customEmiEl.value = "";
             const ecNone = document.getElementById("ecNone");
             if (ecNone) ecNone.checked = true;
-            if (dpPercentEl) dpPercentEl.value = "30";
-            if (dpAmountEl) dpAmountEl.value = Math.round(applicableCashPrice * 0.30);
+            const cashEmiMinPct = getCashEmiMinDpPercent();
+            if (dpPercentEl) dpPercentEl.value = String(cashEmiMinPct);
+            if (dpAmountEl) dpAmountEl.value = Math.round(applicableCashPrice * (cashEmiMinPct / 100));
             if (interestEl) interestEl.value = "13.75";
             if (durationEl) durationEl.value = "12";
             return;
@@ -2317,6 +2324,9 @@
                     interestInput.value = "7";
                 }
             }
+            if (!isPackageModeRole() && document.getElementById("isCashEmiMode")?.checked) {
+                toggleCashEmiMode();
+            }
         } else {
             priceInput.value = "";
             if (credit29Input) credit29Input.value = "";
@@ -2329,7 +2339,7 @@
     }
 
     function toggleCashEmiMode() {
-        const isCashEmi = (userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked;
+        const isCashEmi = !isPackageModeRole() && !!document.getElementById("isCashEmiMode")?.checked;
         const helpEl = document.getElementById("cashEmiHelpText");
         if (helpEl) helpEl.style.display = isCashEmi ? "block" : "none";
 
@@ -2349,21 +2359,32 @@
         if (isCashEmi) {
             const interestInput = document.getElementById("interest");
             if (interestInput) interestInput.value = "13.75";
+            const durationInput = document.getElementById("duration");
+            if (durationInput && (!durationInput.value || parseInt(durationInput.value, 10) > 12 || parseInt(durationInput.value, 10) <= 0)) {
+                durationInput.value = "12";
+            }
             
             if (applicableCashPrice > 0) {
                 const dpPercentInput = document.getElementById("dpPercent");
                 const dpAmountInput = document.getElementById("dpAmount");
-                const currentDp = parseFloat(dpAmountInput.value) || 0;
-                const minCashDp = Math.round(applicableCashPrice * 0.30);
-                if (currentDp < minCashDp) {
-                    if (dpPercentInput) dpPercentInput.value = "30";
-                    if (dpAmountInput) dpAmountInput.value = minCashDp;
-                } else {
-                    if (dpPercentInput) dpPercentInput.value = ((currentDp / applicableCashPrice) * 100).toFixed(2);
-                }
+                const minCashPct = getCashEmiMinDpPercent();
+                const minCashDp = Math.round(applicableCashPrice * (minCashPct / 100));
+                if (dpPercentInput) dpPercentInput.value = String(minCashPct);
+                if (dpAmountInput) dpAmountInput.value = minCashDp;
             }
         } else {
-            autoUpdateInterest({ target: { id: "duration" } });
+            if (data && data.dp) {
+                const dpAmountInput = document.getElementById("dpAmount");
+                if (dpAmountInput) dpAmountInput.value = data.dp;
+            }
+            if (userRole === "Sales Unit") {
+                const durationInput = document.getElementById("duration");
+                if (durationInput) durationInput.value = "29";
+                const interestInput = document.getElementById("interest");
+                if (interestInput) interestInput.value = "7";
+            } else {
+                autoUpdateInterest({ target: { id: "duration" } });
+            }
             updateDpPercent();
         }
 
@@ -2376,7 +2397,7 @@
         if (isPackageModeRole()) {
             return document.getElementById("packageSelect")?.value === "cash_emi_12";
         }
-        return false;
+        return !!document.getElementById("isCashEmiMode")?.checked;
     }
 
     function updateDpTk() {
@@ -2688,26 +2709,28 @@
 
         if (isNaN(dpAmount) || dpAmount <= 0) { clearCalculationResults(); alert("Please enter a valid downpayment."); return; }
 
+        const isCashEmi = isPkgMode
+            ? (selectedPackage === "cash_emi_12")
+            : !!document.getElementById("isCashEmiMode")?.checked;
         const minDp = (data && data.dp) ? data.dp : 0;
         
-        if (userRole === "Sales Unit" && minDp > 0 && dpAmount < minDp) {
-            alert(`Sales Unit ডাউনপেমেন্ট কমাতে পারবেন না। সর্বনিম্ন নির্ধারিত ডাউনপেমেন্ট ${formatCurrency(minDp)} (আপনি চাইলে বাড়াতে পারবেন)।`);
-            dpAmount = minDp;
-            document.getElementById("dpAmount").value = dpAmount;
-            updateDpPercent();
-        } else if (userRole !== "Admin" && userRole !== "Division" && userRole !== "Sales Unit" && minDp > 0 && dpAmount < minDp) {
-            const shortfall = minDp - dpAmount;
-            if (shortfall > 100000) {
-                alert(`Downpayment cannot be reduced by more than 100,000 Tk. Minimum allowed is ${formatCurrency(minDp - 100000)}`);
-                dpAmount = minDp - 100000;
+        if (!isCashEmi) {
+            if (userRole === "Sales Unit" && minDp > 0 && dpAmount < minDp) {
+                alert(`Sales Unit ডাউনপেমেন্ট কমাতে পারবেন না। সর্বনিম্ন নির্ধারিত ডাউনপেমেন্ট ${formatCurrency(minDp)} (আপনি চাইলে বাড়াতে পারবেন)।`);
+                dpAmount = minDp;
                 document.getElementById("dpAmount").value = dpAmount;
                 updateDpPercent();
+            } else if (userRole !== "Admin" && userRole !== "Division" && userRole !== "Sales Unit" && minDp > 0 && dpAmount < minDp) {
+                const shortfall = minDp - dpAmount;
+                if (shortfall > 100000) {
+                    alert(`Downpayment cannot be reduced by more than 100,000 Tk. Minimum allowed is ${formatCurrency(minDp - 100000)}`);
+                    dpAmount = minDp - 100000;
+                    document.getElementById("dpAmount").value = dpAmount;
+                    updateDpPercent();
+                }
             }
         }
 
-        const isCashEmi = isPkgMode
-            ? (selectedPackage === "cash_emi_12")
-            : ((userRole === "Admin" || userRole === "Division") && document.getElementById("isCashEmiMode")?.checked);
         const customEmiInput = document.getElementById("customEmi") ? document.getElementById("customEmi").value.trim() : "";
         let isCustomEmi = false;
         let customEmi = 0;
@@ -2717,14 +2740,15 @@
         
         if (isCashEmi) {
             baseVehiclePrice = applicableCashPrice;
-            const minCashDp = Math.round(baseVehiclePrice * 0.30);
+            const minCashPct = getCashEmiMinDpPercent();
+            const minCashDp = Math.round(baseVehiclePrice * (minCashPct / 100));
             if (dpAmount < minCashDp) {
-                alert(`ক্যাশ ইএমআই পদ্ধতিতে ডাউনপেমেন্ট ক্যাশ প্রাইসের সর্বনিম্ন ৩০% (${formatCurrency(minCashDp)}) বা তার বেশি হতে হবে। ডাউনপেমেন্ট ৩০% সেট করা হয়েছে।`);
+                alert(`ক্যাশ ইএমআই পদ্ধতিতে ডাউনপেমেন্ট ক্যাশ প্রাইসের সর্বনিম্ন ${minCashPct}% (${formatCurrency(minCashDp)}) বা তার বেশি হতে হবে। ডাউনপেমেন্ট ${minCashPct}% সেট করা হয়েছে।`);
                 dpAmount = minCashDp;
                 document.getElementById("dpAmount").value = dpAmount;
                 updateDpPercent();
             }
-            if (isNaN(interestRate) || interestRate <= 0) {
+            if (isNaN(interestRate) || interestRate <= 0 || (!isPackageModeRole() && interestRate < 13.75)) {
                 effectiveInterestRate = 13.75;
                 document.getElementById("interest").value = "13.75";
             } else {
@@ -2933,11 +2957,18 @@
                 pkgBaseExcelPrice = (data && data.cp24) ? data.cp24 : totalPrice;
                 packageLabel = "Short-Term Credit (24 Months)";
             } else if (selectedPackage === "cash_emi_12") {
-                const stdCashDp = Math.round(applicableCashPrice * 0.30);
+                const stdCashPct = getCashEmiMinDpPercent();
+                const stdCashDp = Math.round(applicableCashPrice * (stdCashPct / 100));
                 const stdCashLoan = applicableCashPrice - stdCashDp;
                 pkgBaseExcelPrice = Math.round((applicableCashPrice + (stdCashLoan * 13.75 * 1 / 100)) / 1000) * 1000;
                 packageLabel = "Cash EMI (12 Months)";
             }
+        } else if (isCashEmi) {
+            const stdCashPct = getCashEmiMinDpPercent();
+            const stdCashDp = Math.round(applicableCashPrice * (stdCashPct / 100));
+            const stdCashLoan = applicableCashPrice - stdCashDp;
+            pkgBaseExcelPrice = Math.round((applicableCashPrice + (stdCashLoan * 13.75 * 1 / 100)) / 1000) * 1000;
+            packageLabel = "Cash EMI (12 Months)";
         } else {
             const creditPriceExcel = data
                 ? ((data.cp29 ? data.cp29 - 10000 : 0) || (data.cp24 ? data.cp24 - 10000 : 0) || (data.cp35 ? data.cp35 - 10000 : 0) || data.cp12 || 0)
