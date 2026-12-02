@@ -905,7 +905,7 @@
         }
 
         body.printing-buyer-form .buyer-sig-row-2 {
-            margin-top: 26px !important;
+            margin-top: 50px !important;
             font-size: 13px !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
@@ -1303,7 +1303,7 @@
             </div>
 
             <div class="form-group" id="durationGroup">
-                <label for="duration">Installment Period (Months)</label>
+                <label for="duration">EMI Period (Months)</label>
                 <input type="number" id="duration" placeholder="e.g. 24">
             </div>
 
@@ -2870,7 +2870,7 @@
             initialPayment += regCost;
             regNote = formatCurrency(regCost);
             if (isCustomEmi) {
-                regPkgNote1 = "Last (" + months + "th) Installment: " + formatCurrency(finalMonthEmi);
+                regPkgNote1 = "Last (" + months + "th) EMI: " + formatCurrency(finalMonthEmi);
             }
         } else if (selectedRegOption === "emi") {
             const regMonths = months;
@@ -2879,7 +2879,7 @@
             if (isCustomEmi) {
                 effectiveFinalMonthEmi = finalMonthEmi + regPerMonth;
                 emiDisplayText = `${formatCurrency(customEmi + regPerMonth)} <span style="font-size:14px; display:block; margin-top:4px;">(1 to ${regMonths-1} months, incl. Reg ${formatCurrency(regPerMonth)}/mo)</span><div style="font-size:18px; margin-top:8px; border-top:1px solid rgba(255,255,255,0.3); padding-top:4px;">${formatCurrency(effectiveFinalMonthEmi)} <span style="font-size:14px;">(${regMonths}th month)</span></div>`;
-                regPkgNote1 = "Last (" + regMonths + "th) Installment: " + formatCurrency(effectiveFinalMonthEmi);
+                regPkgNote1 = "Last (" + regMonths + "th) EMI: " + formatCurrency(effectiveFinalMonthEmi);
                 regPkgNote2 = "Includes Monthly Reg Tk. " + formatCurrency(regPerMonth) + "/mo";
             } else {
                 effectiveFinalMonthEmi = effectiveEmi;
@@ -2887,14 +2887,14 @@
                 if (isGraceApplied) {
                     emiDisplayText += ` <span style="font-size:13px; display:block; margin-top:3px; font-weight:normal; color:#dcfce7;">(${months} কিস্তি | ১ম কিস্তি ${graceDays} দিন পর)</span>`;
                 }
-                regPkgNote1 = "Monthly Installment includes Reg Tk. " + formatCurrency(regPerMonth) + "/mo";
+                regPkgNote1 = "Monthly EMI includes Reg Tk. " + formatCurrency(regPerMonth) + "/mo";
             }
             regNote = "Included with Monthly EMI: " + formatCurrency(regPerMonth) + "/mo (Total: " + formatCurrency(regCost) + ")";
         } else if (selectedRegOption === "last_emi") {
             const finalMonthIdx = months;
             effectiveFinalMonthEmi = finalMonthEmi + regCost;
             regNote = "Pay with Last EMI (" + finalMonthIdx + "th) : " + formatCurrency(regCost);
-            regPkgNote1 = "Last (" + finalMonthIdx + "th) Installment: " + formatCurrency(effectiveFinalMonthEmi);
+            regPkgNote1 = "Last (" + finalMonthIdx + "th) EMI: " + formatCurrency(effectiveFinalMonthEmi);
             regPkgNote2 = "";
             
             if (isCustomEmi) {
@@ -2905,12 +2905,12 @@
         } else if (selectedRegOption === "free") {
             regNote = "FREE (Company Promotional Offer)";
             const finalMonthIdx = months;
-            regPkgNote1 = isCustomEmi ? ("Last (" + finalMonthIdx + "th) Installment: " + formatCurrency(finalMonthEmi)) : "Registration Free / Waived";
+            regPkgNote1 = isCustomEmi ? ("Last (" + finalMonthIdx + "th) EMI: " + formatCurrency(finalMonthEmi)) : "Registration Free / Waived";
             regPkgNote2 = isCustomEmi ? "Registration Free / Waived" : "";
         } else {
             if (isCustomEmi) {
                 const finalMonthIdx = months;
-                regPkgNote1 = "Last (" + finalMonthIdx + "th) Installment: " + formatCurrency(finalMonthEmi);
+                regPkgNote1 = "Last (" + finalMonthIdx + "th) EMI: " + formatCurrency(finalMonthEmi);
             }
         }
 
@@ -3202,7 +3202,7 @@
                         </label>
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500; grid-column: span 2;">
                             <input type="radio" name="regOption" value="last_emi" onclick="onRegRadioClick(this)" ${selectedRegOption === 'last_emi' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
-                            <span>3. Pay with Last Installment</span>
+                            <span>3. Pay with Last EMI</span>
                         </label>
                     </div>
                 </div>
@@ -3565,7 +3565,7 @@
 
             <!-- SIGNATURES -->
             <div class="buyer-sig-row-1" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; font-size: 13px;">
-                <div style="width: 25%; text-align: center;">
+                <div style="width: 25%; text-align: left;">
                     <div style="border-top: 1px solid black; padding-top: 5px;">Customer's Signature</div>
                 </div>
                 
@@ -3582,20 +3582,20 @@
                     </table>
                 </div>
 
-                <div style="width: 35%; text-align: center;">
-                    <div id="bfExecInfo" contenteditable="true" class="print-input" style="font-size: 11px; line-height: 1.25; margin-bottom: 3px; text-align: center; min-height: 15px; outline: none;"></div>
+                <div style="width: 35%; text-align: left;">
+                    <div id="bfExecInfo" contenteditable="true" class="print-input" style="font-size: 11px; line-height: 1.25; margin-bottom: 3px; text-align: left; min-height: 15px; outline: none;"></div>
                     <div style="border-top: 1px solid black; padding-top: 5px; white-space: nowrap;">Sales Person Sign &amp; ID No.</div>
                 </div>
             </div>
             
-            <div class="buyer-sig-row-2" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 32px; font-size: 13px;">
-                <div style="width: 28%; text-align: center;">
+            <div class="buyer-sig-row-2" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 56px; font-size: 13px;">
+                <div style="width: 28%; text-align: left;">
                     <div style="border-top: 1px solid black; padding-top: 5px;">Area Manager</div>
                 </div>
-                <div style="width: 28%; text-align: center;">
+                <div style="width: 28%; text-align: left;">
                     <div style="border-top: 1px solid black; padding-top: 5px;">Division Manager</div>
                 </div>
-                <div style="width: 28%; text-align: center;">
+                <div style="width: 28%; text-align: left;">
                     <div style="border-top: 1px solid black; padding-top: 5px;">Head of Sales</div>
                 </div>
             </div>
@@ -4261,7 +4261,7 @@
                 // Cash EMI package name is intentionally omitted from Credit Sales Package; start comments at Row 1
                 pkgRows.push(`Offer Price (Cash): Tk. ${formatNumberOnly(globalCalcData.offerPrice || globalCalcData.cashPrice)} | Neg. Price: Tk. ${formatNumberOnly(globalCalcData.negotiationPrice || globalCalcData.totalPrice)}`);
                 if (isLastEmiReg) {
-                    pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                    pkgRows.push("Last (" + globalCalcData.months + "th) EMI: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
                 }
                 remarkRows.push(remarksNoteRow1);
                 if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
@@ -4269,21 +4269,21 @@
                 setVal("bfEmi", formatCurrency(globalCalcData.effectiveEmi_60M));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.ecMonths - 1) + " Months");
                 pkgRows.push(`60M Contract with ${globalCalcData.ecMonths}M Early Settlement (Price TK. ${formatNumberOnly(globalCalcData.ecTotalPrice)})`);
-                pkgRows.push(`Last (${globalCalcData.ecMonths}th) Settlement Installment: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
+                pkgRows.push(`Last (${globalCalcData.ecMonths}th) Settlement EMI: ${formatCurrency(globalCalcData.ecFinalMonthEmi)}`);
                 remarkRows.push(remarksNoteRow1);
             } else if (globalCalcData.isCustomEmi) {
                 const regPerMonth = globalCalcData.selectedRegOption === 'emi' ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
                 setVal("bfEmi", formatCurrency(globalCalcData.customEmi + regPerMonth));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.months - 1) + " Months");
                 pkgRows.push(`Custom EMI Package (${globalCalcData.months} Months)`);
-                pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                pkgRows.push("Last (" + globalCalcData.months + "th) EMI: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
                 remarkRows.push(remarksNoteRow1);
                 if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
             } else if (isLastEmiReg) {
                 setVal("bfEmi", formatCurrency(globalCalcData.emi));
                 setVal("bfEmiMonths", "1 to " + (globalCalcData.months - 1) + " Months");
                 if (globalCalcData.deviationNote) pkgRows.push(globalCalcData.deviationNote);
-                pkgRows.push("Last (" + globalCalcData.months + "th) Installment: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
+                pkgRows.push("Last (" + globalCalcData.months + "th) EMI: " + formatCurrency(globalCalcData.effectiveFinalMonthEmi));
                 remarkRows.push(remarksNoteRow1);
                 if (globalCalcData.regPkgNote2) remarkRows.push(globalCalcData.regPkgNote2);
             } else {
@@ -4295,7 +4295,7 @@
             }
 
             if (globalCalcData.isGraceApplied && globalCalcData.graceDays > 0) {
-                remarkRows.push(`1st Installment starts: ${globalCalcData.graceDays} days after delivery`);
+                remarkRows.push(`1st EMI starts: ${globalCalcData.graceDays} days after delivery`);
             }
 
             setVal("bfPkgRow1", pkgRows[0] || "");
@@ -4347,7 +4347,7 @@
                     return;
                 }
                 if (globalCalcData.regCost > 0 && !['dp', 'emi', 'last_emi'].includes(globalCalcData.selectedRegOption)) {
-                    alert("কিস্তির ক্ষেত্রে Registration & Insurance Payment Options থেকে যেকোনো একটি অপশন (1. Pay with Down Payment, 2. Pay with Monthly EMI, অথবা 3. Pay with Last Installment) সিলেক্ট করা বাধ্যতামূলক। এটি সিলেক্ট না করলে বায়ার ফর্ম তৈরি হবে না।");
+                    alert("কিস্তির ক্ষেত্রে Registration & Insurance Payment Options থেকে যেকোনো একটি অপশন (1. Pay with Down Payment, 2. Pay with Monthly EMI, অথবা 3. Pay with Last EMI) সিলেক্ট করা বাধ্যতামূলক। এটি সিলেক্ট না করলে বায়ার ফর্ম তৈরি হবে না।");
                     const regBox = document.getElementById("regOptionsBox");
                     if (regBox) {
                         regBox.scrollIntoView({ behavior: "smooth", block: "center" });
