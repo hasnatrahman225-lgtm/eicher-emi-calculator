@@ -2524,6 +2524,23 @@
         clearCalculationResults();
     }
 
+    function onRegRadioClick(radio) {
+        const current = (globalCalcData && globalCalcData.selectedRegOption) ? globalCalcData.selectedRegOption : "none";
+        if (radio.value === current) {
+            radio.checked = false;
+            window._pendingRegOptionOverride = "none";
+        } else {
+            window._pendingRegOptionOverride = radio.value;
+        }
+        calculate();
+    }
+
+    function clearRegOptionChoice() {
+        document.querySelectorAll('input[name="regOption"]').forEach(r => { r.checked = false; });
+        window._pendingRegOptionOverride = "none";
+        calculate();
+    }
+
     function calculate() {
         const price = parseFloat(document.getElementById("price").value);
         let dpAmount = parseFloat(document.getElementById("dpAmount").value);
@@ -2757,9 +2774,14 @@
         let processingFee = (data && data.processingFee) ? data.processingFee : 0;
         
         let selectedRegOption = "none";
-        const checkedRegOption = document.querySelector('input[name="regOption"]:checked');
-        if (checkedRegOption) {
-            selectedRegOption = checkedRegOption.value;
+        if (typeof window._pendingRegOptionOverride === "string") {
+            selectedRegOption = window._pendingRegOptionOverride;
+            window._pendingRegOptionOverride = null;
+        } else {
+            const checkedRegOption = document.querySelector('input[name="regOption"]:checked');
+            if (checkedRegOption && checkedRegOption.value !== "free") {
+                selectedRegOption = checkedRegOption.value;
+            }
         }
 
         // Adjustments based on selected registration option
@@ -2882,21 +2904,21 @@
         let deviationNote = "";
         let deviationEmiNote = "Includes Tk. 500 VTS";
         if (isEarlyClosure) {
-            deviationNote = `Conditional ${ecMonths}M Closing (@ 8% + Tk. 10,000) | 60M Contract`;
+            deviationNote = `Conditional ${ecMonths}M Closing | 60M Contract`;
         } else if (isCustomEmi) {
-            deviationNote = `Custom EMI Package (${months} Months @ ${effectiveInterestRate}% Flat Profit)`;
+            deviationNote = `Custom EMI Package (${months} Months)`;
             deviationEmiNote = `Custom EMI: Tk. ${formatNumberOnly(customEmi)}/Mo`;
         } else if (isPkgMode) {
             if (deviation > 0) {
-                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) | +Dev: +${formatCurrency(deviation)}`;
+                deviationNote = `${packageLabel} (${months}M) | Adjustment: +${formatCurrency(deviation)}`;
             } else if (deviation < 0) {
-                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) | -Dev: -${formatCurrency(Math.abs(deviation))}`;
+                deviationNote = `${packageLabel} (${months}M) | Rebate: -${formatCurrency(Math.abs(deviation))}`;
             } else {
-                deviationNote = `${packageLabel} (${months}M @ ${effectiveInterestRate}%) — Standard Excel Price`;
+                deviationNote = "";
             }
         } else {
             if (months > 29) {
-                deviationNote = `${months} Months Credit Package (@ ${effectiveInterestRate}% Profit)`;
+                deviationNote = `${months} Months Credit Package`;
             } else if (isPriceAboveBase) {
                 deviationNote = `Approved Sales Package (Adjusted Price: ${formatCurrency(totalPrice)})`;
             } else if (deviation < 0) {
@@ -3088,28 +3110,24 @@
                     </div>
                 </div>
 
-                <!-- 4 Registration Payment Options -->
+                <!-- 3 Registration & Insurance Payment Options -->
                 <div style="background: #f8fafc; border: 1.5px solid #8b5cf6; border-radius: 10px; padding: 12px; margin-top: 12px; color: #1e293b;">
                     <div style="font-weight: bold; font-size: 13px; color: #6d28d9; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
                         <span>🚗 Registration & Insurance Payment Options:</span>
-                        <span style="font-size: 11px; color: #64748b; font-weight: normal;">(Choose one)</span>
+                        <span style="font-size: 11px; color: #64748b; font-weight: normal;">(Choose one${selectedRegOption !== 'none' ? ` | <a href="javascript:void(0)" onclick="clearRegOptionChoice()" style="color:#ef4444; font-weight:600; text-decoration:underline;">Clear</a>` : ''})</span>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px;">
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500;">
-                            <input type="radio" name="regOption" value="dp" onchange="calculate()" ${selectedRegOption === 'dp' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
+                            <input type="radio" name="regOption" value="dp" onclick="onRegRadioClick(this)" ${selectedRegOption === 'dp' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
                             <span>1. Pay with Down Payment</span>
                         </label>
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500;">
-                            <input type="radio" name="regOption" value="emi" onchange="calculate()" ${selectedRegOption === 'emi' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
+                            <input type="radio" name="regOption" value="emi" onclick="onRegRadioClick(this)" ${selectedRegOption === 'emi' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
                             <span>2. Pay with Monthly EMI</span>
                         </label>
-                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500;">
-                            <input type="radio" name="regOption" value="last_emi" onchange="calculate()" ${selectedRegOption === 'last_emi' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500; grid-column: span 2;">
+                            <input type="radio" name="regOption" value="last_emi" onclick="onRegRadioClick(this)" ${selectedRegOption === 'last_emi' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
                             <span>3. Pay with Last Installment</span>
-                        </label>
-                        <label id="regOptionFreeLabel" style="display: ${userRole === 'Sales Unit' ? 'none' : 'flex'}; align-items: center; gap: 6px; cursor: pointer; background: white; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: 500;">
-                            <input type="radio" name="regOption" value="free" onchange="calculate()" ${selectedRegOption === 'free' ? 'checked' : ''} style="accent-color: #6d28d9; width: 15px; height: 15px;">
-                            <span>4. Registration FREE</span>
                         </label>
                     </div>
                 </div>
@@ -3995,10 +4013,8 @@
                 baseNote = `Included with Monthly EMI: ${formatCurrency(regPerMo)}/mo (Total: ${formatCurrency(regCostForType)})`;
             } else if (opt === "last_emi") {
                 baseNote = `Pay with Last (${globalCalcData.months}th) Installment: ${formatCurrency(regCostForType)}`;
-            } else if (opt === "free") {
-                baseNote = "FREE (Company Promotional Offer)";
             } else {
-                baseNote = `${formatCurrency(regCostForType)} (Customer Will Pay)`;
+                baseNote = `${formatCurrency(regCostForType)} (Not Included)`;
             }
         } else {
             baseNote = regCostForType > 0 ? `${formatCurrency(regCostForType)} (Not Included)` : "Not Included";
@@ -4092,9 +4108,9 @@
         } else {
             // Credit Mode / Cash EMI Mode
             setVal("bfFinanceBy", "Runner Motors PLC");
-            const isRunnerPayingReg = ['dp', 'emi', 'last_emi', 'free'].includes(globalCalcData.selectedRegOption);
-            if (runnerCb) runnerCb.checked = isRunnerPayingReg;
-            if (custCb) custCb.checked = !isRunnerPayingReg;
+            const isAnyRegOptionSelected = ['dp', 'emi', 'last_emi'].includes(globalCalcData.selectedRegOption);
+            if (custCb) custCb.checked = isAnyRegOptionSelected;
+            if (runnerCb) runnerCb.checked = !isAnyRegOptionSelected;
 
             if (globalCalcData.isCashEmi) {
                 const offerPrice = globalCalcData.offerPrice || globalCalcData.cashPrice;
@@ -4140,12 +4156,12 @@
             // 2. Clear breakdown of VTS and Registration monthly addition
             let remarksNoteRow1 = "Includes Tk. 500 VTS/Mo";
             const pkgRow1Text = globalCalcData.isCashEmi
-                ? `Cash EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 13.75}% Flat Profit)`
+                ? `Cash EMI Package (${globalCalcData.months} Months)`
                 : (globalCalcData.isEarlyClosure
-                    ? `60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause (@ 8% Profit)`
+                    ? `60M Contract with ${globalCalcData.ecMonths}M Early Settlement Clause`
                     : (globalCalcData.isCustomEmi 
-                        ? `Custom EMI Package (${globalCalcData.months} Months @ ${globalCalcData.effectiveInterestRate || 8}% Flat Profit)`
-                        : (globalCalcData.deviationNote || "Standard Package Deal")));
+                        ? `Custom EMI Package (${globalCalcData.months} Months)`
+                        : (globalCalcData.deviationNote || "")));
             
             if (globalCalcData.selectedRegOption === 'emi' && globalCalcData.regCost > 0) {
                 const regPerMo = globalCalcData.months > 0 ? Math.round(globalCalcData.regCost / globalCalcData.months) : 0;
