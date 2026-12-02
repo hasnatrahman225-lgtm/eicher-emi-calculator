@@ -1299,7 +1299,7 @@
 
             <div class="form-group" id="interestGroup">
                 <label for="interest">Profit Rate (%)</label>
-                <input type="number" id="interest" placeholder="e.g. 5" step="any">
+                <input type="number" id="interest" placeholder="e.g. 5 (সর্বনিম্ন 5%)" min="5" step="any">
             </div>
 
             <div class="form-group" id="durationGroup">
@@ -1598,7 +1598,7 @@
         }
         document.getElementById("displayRole").innerText = displayGreeting;
 
-        const isPkgRole = (role === "Admin" || role === "Division");
+        const isPkgRole = isPackageModeRole();
         const pkgGroup = document.getElementById("packageGroup");
         const pkgBasePriceGroup = document.getElementById("packageBasePriceGroup");
         const cashQtyGroup = document.getElementById("cashQuantityGroup");
@@ -2024,7 +2024,28 @@
     };
 
     function isPackageModeRole() {
+        return true;
+    }
+
+    function isFullControlRole() {
         return (userRole === "Admin" || userRole === "Division");
+    }
+
+    function getSegmentDpInfo(priceKey) {
+        const key = String(priceKey || "");
+        const ldPickup = ["2450000", "2500000", "2525000", "2550000", "2980000", "2990000", "3000000", "3025000", "3150000"];
+        const mdTipper = ["3250000", "3300000", "3325000", "3510000", "3690000", "3760000", "3500000"];
+        const hd = ["4700000", "5750000", "6350000", "4650000", "6550000", "4350000"];
+        if (ldPickup.includes(key)) {
+            return { segment: (key.startsWith("24") || key.startsWith("25")) ? "PICK UP" : "LD", maxReduction: 150000 };
+        }
+        if (mdTipper.includes(key)) {
+            return { segment: key === "3500000" ? "TIPPER" : "MD", maxReduction: 200000 };
+        }
+        if (hd.includes(key)) {
+            return { segment: "HD", maxReduction: 300000 };
+        }
+        return { segment: "Standard", maxReduction: 150000 };
     }
 
     function getApplicableCashPrice(data) {
@@ -2213,6 +2234,8 @@
         }
 
         // Credit Packages: regular_60, conditional_60, short_35, short_29, short_24
+        const allowCustomEmi = isFullControlRole();
+        if (!allowCustomEmi && customEmiEl) customEmiEl.value = "";
         if (dpAmountEl) dpAmountEl.value = data.dp || 0;
         updateDpPercent();
 
@@ -2220,7 +2243,7 @@
             if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Regular EMI (60M) Package Price - Tk.";
             if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp60 ? formatCurrency(data.cp60) : "N/A (Cash Only Model)";
             if (ecGrp) ecGrp.style.display = "none";
-            if (customEmiGrp) customEmiGrp.style.display = "block";
+            if (customEmiGrp) customEmiGrp.style.display = allowCustomEmi ? "block" : "none";
             const ecNone = document.getElementById("ecNone");
             if (ecNone) ecNone.checked = true;
             if (interestEl) interestEl.value = "13.75";
@@ -2241,7 +2264,7 @@
             if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (35M) Price - Tk.";
             if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp35 ? formatCurrency(data.cp35) : "N/A (Cash Only Model)";
             if (ecGrp) ecGrp.style.display = "none";
-            if (customEmiGrp) customEmiGrp.style.display = "block";
+            if (customEmiGrp) customEmiGrp.style.display = allowCustomEmi ? "block" : "none";
             const ecNone = document.getElementById("ecNone");
             if (ecNone) ecNone.checked = true;
             if (interestEl) interestEl.value = "10";
@@ -2250,7 +2273,7 @@
             if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (29M) Price - Tk.";
             if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp29 ? formatCurrency(data.cp29) : "N/A (Cash Only Model)";
             if (ecGrp) ecGrp.style.display = "none";
-            if (customEmiGrp) customEmiGrp.style.display = "block";
+            if (customEmiGrp) customEmiGrp.style.display = allowCustomEmi ? "block" : "none";
             const ecNone = document.getElementById("ecNone");
             if (ecNone) ecNone.checked = true;
             if (interestEl) interestEl.value = "7";
@@ -2259,7 +2282,7 @@
             if (pkgBasePriceLabel) pkgBasePriceLabel.innerText = "Short-Term Credit (24M) Price - Tk.";
             if (pkgBasePriceInp) pkgBasePriceInp.value = data.cp24 ? formatCurrency(data.cp24) : "N/A (Cash Only Model)";
             if (ecGrp) ecGrp.style.display = "none";
-            if (customEmiGrp) customEmiGrp.style.display = "block";
+            if (customEmiGrp) customEmiGrp.style.display = allowCustomEmi ? "block" : "none";
             const ecNone = document.getElementById("ecNone");
             if (ecNone) ecNone.checked = true;
             if (interestEl) interestEl.value = "5";
@@ -2427,15 +2450,29 @@
         const isCashEmi = isCashEmiActive();
         const interestInput = document.getElementById("interest");
         if (pkg === "cash") return;
+        const isEditingInterest = event && event.target && event.target.id === "interest";
+        const fullCtrl = isFullControlRole();
         if (isCashEmi) {
-            if (event && event.target && event.target.id === "interest") return;
-            if (interestInput && (!interestInput.value || parseFloat(interestInput.value) <= 0)) {
+            const minCashRate = fullCtrl ? 5 : 13.75;
+            if (isEditingInterest) {
+                if (event.type === "change" || event.type === "blur") {
+                    const currentVal = parseFloat(interestInput.value);
+                    if (isNaN(currentVal) || currentVal < minCashRate) {
+                        interestInput.value = String(minCashRate);
+                        alert(fullCtrl
+                            ? "সর্বনিম্ন প্রফিট রেট ৫%। প্রফিট রেট ৫%-এর নিচে নামানো যাবে না।"
+                            : "ক্যাশ ইএমআই-তে সর্বনিম্ন প্রফিট রেট ১৩.৭৫%। এর চেয়ে কমানো যাবে না।");
+                    }
+                }
+                return;
+            }
+            if (interestInput && (!interestInput.value || parseFloat(interestInput.value) < minCashRate)) {
                 interestInput.value = "13.75";
             }
             return;
         }
         const customEmiInput = document.getElementById("customEmi") ? document.getElementById("customEmi").value.trim() : "";
-        const isCustomEmiEntered = (userRole === "Admin" || userRole === "Division") && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0;
+        const isCustomEmiEntered = fullCtrl && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0;
         
         const months = parseInt(document.getElementById("duration").value);
         
@@ -2458,7 +2495,6 @@
         
         if (isCustomEmiEntered) {
             let currentInterest = parseFloat(interestInput.value);
-            const isEditingInterest = event && event.target && event.target.id === "interest";
             const isCustomEmiTrigger = event && event.target && event.target.id === "customEmi";
 
             if (isEditingInterest) {
@@ -2482,13 +2518,26 @@
             interestInput.value = requiredRate;
         }
 
+        const minAllowedRate = fullCtrl ? 5 : requiredRate;
+        if (isEditingInterest) {
+            if (event.type === "change" || event.type === "blur") {
+                const currentVal = parseFloat(interestInput.value);
+                if (isNaN(currentVal) || currentVal < minAllowedRate) {
+                    interestInput.value = String(minAllowedRate);
+                    alert(fullCtrl
+                        ? "সর্বনিম্ন প্রফিট রেট ৫%। প্রফিট রেট ৫%-এর নিচে নামানো যাবে না।"
+                        : `এই ${months || 0} মাসের মেয়াদে সর্বনিম্ন প্রফিট রেট ${minAllowedRate}%। এর চেয়ে কমানো যাবে না।`);
+                }
+            }
+            return;
+        }
+
         if (isNaN(months) || months <= 0) return;
 
         let currentInterest = parseFloat(interestInput.value);
-        
         if (event && event.target && event.target.id === "duration") {
             interestInput.value = requiredRate;
-        } else if (userRole !== "Admin" && userRole !== "Division") {
+        } else if (!fullCtrl) {
             if (isNaN(currentInterest) || currentInterest < requiredRate) {
                 interestInput.value = requiredRate;
             }
@@ -2508,13 +2557,19 @@
         if (document.getElementById("results").style.display !== "none") {
             const val = parseFloat(e.target.value);
             const customEmiInput = document.getElementById("customEmi") ? document.getElementById("customEmi").value.trim() : "";
-            const isCustomEmiEntered = (userRole === "Admin" || userRole === "Division") && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0;
+            const isCustomEmiEntered = isFullControlRole() && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0;
+            const months = parseInt(document.getElementById("duration").value);
+            let reqRate = 5;
+            if (months >= 36) reqRate = 13.75;
+            else if (months > 29) reqRate = 10;
+            else if (months > 24) reqRate = 7;
+            const minLiveRate = isFullControlRole() ? 5 : (isCashEmiActive() ? 13.75 : reqRate);
             if (isCustomEmiEntered) {
                 if (!isNaN(val) && val >= 8) {
                     calculate();
                 }
             } else {
-                if (!isNaN(val) && val > 0) {
+                if (!isNaN(val) && val >= minLiveRate) {
                     calculate();
                 }
             }
@@ -2711,22 +2766,17 @@
         const isCashEmi = isPkgMode
             ? (selectedPackage === "cash_emi_12")
             : !!document.getElementById("isCashEmiMode")?.checked;
+        const fullCtrl = isFullControlRole();
         const minDp = (data && data.dp) ? data.dp : 0;
-        
-        if (!isCashEmi) {
-            if (userRole === "Sales Unit" && minDp > 0 && dpAmount < minDp) {
-                alert(`Sales Unit ডাউনপেমেন্ট কমাতে পারবেন না। সর্বনিম্ন নির্ধারিত ডাউনপেমেন্ট ${formatCurrency(minDp)} (আপনি চাইলে বাড়াতে পারবেন)।`);
-                dpAmount = minDp;
+
+        if (!isCashEmi && !fullCtrl && minDp > 0 && dpAmount < minDp) {
+            const segInfo = getSegmentDpInfo(price);
+            const minAllowedDp = Math.max(0, minDp - segInfo.maxReduction);
+            if (dpAmount < minAllowedDp) {
+                alert(`${segInfo.segment} সেগমেন্টের গাড়ির জন্য ডাউনপেমেন্ট সর্বোচ্চ ${formatCurrency(segInfo.maxReduction)} কমানো যাবে। সর্বনিম্ন অনুমোদিত ডাউনপেমেন্ট ${formatCurrency(minAllowedDp)}।`);
+                dpAmount = minAllowedDp;
                 document.getElementById("dpAmount").value = dpAmount;
                 updateDpPercent();
-            } else if (userRole !== "Admin" && userRole !== "Division" && userRole !== "Sales Unit" && minDp > 0 && dpAmount < minDp) {
-                const shortfall = minDp - dpAmount;
-                if (shortfall > 100000) {
-                    alert(`Downpayment cannot be reduced by more than 100,000 Tk. Minimum allowed is ${formatCurrency(minDp - 100000)}`);
-                    dpAmount = minDp - 100000;
-                    document.getElementById("dpAmount").value = dpAmount;
-                    updateDpPercent();
-                }
             }
         }
 
@@ -2747,14 +2797,21 @@
                 document.getElementById("dpAmount").value = dpAmount;
                 updateDpPercent();
             }
-            if (isNaN(interestRate) || interestRate <= 0 || (!isPackageModeRole() && interestRate < 13.75)) {
+            const minCashRate = fullCtrl ? 5 : 13.75;
+            if (isNaN(interestRate) || interestRate <= 0) {
                 effectiveInterestRate = 13.75;
                 document.getElementById("interest").value = "13.75";
+            } else if (interestRate < minCashRate) {
+                effectiveInterestRate = minCashRate;
+                document.getElementById("interest").value = String(minCashRate);
+                alert(fullCtrl
+                    ? "প্রফিট রেট কোনোভাবেই ৫%-এর নিচে হতে পারবে না। প্রফিট রেট ৫% সেট করা হয়েছে।"
+                    : "ক্যাশ ইএমআই-তে সর্বনিম্ন প্রফিট রেট ১৩.৭৫%। এর চেয়ে কমানো যাবে না।");
             } else {
                 effectiveInterestRate = interestRate;
             }
             totalLoan = baseVehiclePrice - dpAmount;
-        } else if ((userRole === "Admin" || userRole === "Division") && selectedPackage !== "conditional_60" && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0) {
+        } else if (fullCtrl && selectedPackage !== "conditional_60" && customEmiInput !== "" && !isNaN(customEmiInput) && parseFloat(customEmiInput) > 0) {
             isCustomEmi = true;
             customEmi = parseFloat(customEmiInput);
             
@@ -2775,10 +2832,14 @@
             if (isNaN(interestRate) || interestRate <= 0) {
                 interestRate = requiredRate;
                 document.getElementById("interest").value = requiredRate.toString();
-            } else if (userRole !== "Admin" && userRole !== "Division" && interestRate < requiredRate) {
+            } else if (!fullCtrl && interestRate < requiredRate) {
                 interestRate = requiredRate;
                 document.getElementById("interest").value = requiredRate.toString();
-                alert(`For a duration of ${months} months, the minimum profit rate is ${requiredRate}%. The rate has been adjusted automatically.`);
+                alert(`এই ${months} মাসের মেয়াদে সর্বনিম্ন প্রফিট রেট ${requiredRate}%। এর চেয়ে কমানো যাবে না।`);
+            } else if (interestRate < 5) {
+                interestRate = 5;
+                document.getElementById("interest").value = "5";
+                alert("প্রফিট রেট কোনোভাবেই ৫%-এর নিচে হতে পারবে না। প্রফিট রেট ৫% সেট করা হয়েছে।");
             }
             effectiveInterestRate = interestRate;
         }
