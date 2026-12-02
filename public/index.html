@@ -2909,13 +2909,7 @@
             deviationNote = `Custom EMI Package (${months} Months)`;
             deviationEmiNote = `Custom EMI: Tk. ${formatNumberOnly(customEmi)}/Mo`;
         } else if (isPkgMode) {
-            if (deviation > 0) {
-                deviationNote = `${packageLabel} (${months}M) | Adjustment: +${formatCurrency(deviation)}`;
-            } else if (deviation < 0) {
-                deviationNote = `${packageLabel} (${months}M) | Rebate: -${formatCurrency(Math.abs(deviation))}`;
-            } else {
-                deviationNote = "";
-            }
+            deviationNote = "";
         } else {
             if (months > 29) {
                 deviationNote = `${months} Months Credit Package`;
