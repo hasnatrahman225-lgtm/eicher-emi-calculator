@@ -15,28 +15,28 @@
         }
 
         :root {
-            --primary: #8b5cf6; 
-            --primary-light: #a78bfa;
-            --primary-dark: #7c3aed;
+            --primary: #6366f1; 
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
             --secondary: #ec4899; 
-            --teal: #14b8a6;
+            --teal: #10b981;
             --orange: #f59e0b; 
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --gradient: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b);
-            --gradient-subtle: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 50%, #fef3c7 100%);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+            --gradient-subtle: linear-gradient(135deg, #e0e7ff 0%, #fae8ff 48%, #cffafe 100%);
         }
 
         body.dark-mode {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
+            --bg-color: #090d16;
+            --card-bg: #131c31;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border-color: #334155;
-            --gradient-subtle: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --gradient-subtle: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #0f172a 100%);
         }
 
         body {
@@ -53,6 +53,10 @@
             color: var(--primary-dark);
             text-align: center;
         }
+
+        body.dark-mode h2, body.dark-mode h3 {
+            color: #c4b5fd;
+        }
         
         h1 {
             background: var(--gradient);
@@ -66,10 +70,17 @@
             margin: 0 auto;
             background: var(--card-bg);
             padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 18px;
+            box-shadow: 0 14px 35px rgba(79, 70, 229, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.22);
+            border-top: 5px solid #6366f1;
             position: relative;
+        }
+
+        body.dark-mode .container {
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+            border-color: #312e81;
+            border-top: 5px solid #818cf8;
         }
 
         /* Modern App Header */
@@ -334,21 +345,89 @@
             }
         }
 
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group {
+            margin-bottom: 15px;
+            background: rgba(99, 102, 241, 0.03);
+            border: 1px solid rgba(99, 102, 241, 0.14);
+            border-left: 4px solid #6366f1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        body.dark-mode .form-group {
+            background: rgba(30, 41, 59, 0.72);
+            border-color: #334155;
+            border-left: 4px solid #818cf8;
+        }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text-main); }
         
         input, select {
             width: 100%;
             padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
             font-size: 16px;
             box-sizing: border-box;
+            background: #ffffff;
+            color: #0f172a;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+        }
+
+        body.dark-mode #mainApp input,
+        body.dark-mode #mainApp select,
+        body.dark-mode #loginOverlay input,
+        body.dark-mode #loginOverlay select {
+            background: #0b1120 !important;
+            color: #f8fafc !important;
+            border-color: #475569 !important;
+        }
+
+        body.dark-mode #mainApp input[readonly] {
+            background: #1e293b !important;
+            color: #38bdf8 !important;
+        }
+
+        body.dark-mode #btnSendOtp,
+        body.dark-mode #btnForgotSendOtp {
+            background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+            color: #ffffff !important;
+        }
+
+        body.dark-mode #buyerFormModal input,
+        body.dark-mode #buyerFormModal select,
+        body.dark-mode #buyerFormModal textarea,
+        body.dark-mode #offerLetterModal input,
+        body.dark-mode #offerLetterModal select,
+        body.dark-mode #newOfferLetterModal input,
+        body.dark-mode #newOfferLetterModal select {
+            background: transparent !important;
+            color: #000000 !important;
+        }
+
+        body.dark-mode #earlyClosureGroup {
+            background: rgba(6, 78, 59, 0.35) !important;
+            border-color: #10b981 !important;
+        }
+        body.dark-mode #earlyClosureGroup label,
+        body.dark-mode #earlyClosureGroup span {
+            color: #a7f3d0 !important;
+        }
+
+        body.dark-mode #regOptionsBox {
+            background: #0f172a !important;
+            border-color: #818cf8 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode #regOptionsBox label {
+            background: #1e293b !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
         }
 
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
         }
 
         button.primary-btn {
@@ -357,11 +436,16 @@
             background: var(--gradient);
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 18px;
+            border-radius: 10px;
+            font-size: 17px;
             font-weight: bold;
             cursor: pointer;
             margin-top: 20px;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        button.primary-btn:active {
+            transform: scale(0.98);
         }
 
         .results {
@@ -443,15 +527,29 @@
         /* Overlay Styles */
         .overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-color);
+            background: var(--gradient-subtle);
             z-index: 9999;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 16px;
+            overflow-y: auto;
         }
 
         .card-box {
-            background: var(--card-bg); padding: 30px; border-radius: 12px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 600px;
+            background: var(--card-bg); padding: 26px; border-radius: 18px; 
+            box-shadow: 0 18px 40px rgba(79, 70, 229, 0.16); width: 92%; max-width: 560px;
             max-height: 90vh; overflow-y: auto;
+            border: 1px solid rgba(99, 102, 241, 0.22);
+            border-top: 5px solid #6366f1;
+        }
+        body.dark-mode .card-box {
+            border-color: #312e81;
+            border-top: 5px solid #818cf8;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        }
+        body.dark-mode #otpSection,
+        body.dark-mode #forgotOtpSection {
+            background: #1e293b !important;
+            border: 1px solid #475569;
         }
 
         .tab-group {
@@ -949,7 +1047,11 @@
 
 <!-- Login Overlay -->
 <div id="loginOverlay" class="overlay">
-    <h2 style="margin-bottom:20px;">RML EMI CALCULATOR</h2>
+    <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:14px; gap:8px;">
+        <img src="./logo-v2.png" alt="RML EMI Calculator" style="width:74px; height:74px; border-radius:18px; box-shadow:0 8px 22px rgba(79,70,229,0.35);">
+        <h2 style="margin:0; font-size:22px; font-weight:800; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">RML EMI CALCULATOR</h2>
+        <button type="button" class="theme-btn" id="loginThemeBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" style="width:auto; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:700; height:auto;">🌙 Dark Mode</button>
+    </div>
     <div class="card-box">
         <div class="tab-group">
             <div class="tab active" onclick="switchLoginTab('login')">Login</div>
@@ -1394,23 +1496,37 @@
     // ==========================================
     // THEME LOGIC
     // ==========================================
-    function toggleTheme() {
-        document.body.classList.toggle('dark-mode');
-        const btn = document.querySelector('.theme-btn');
-        if (document.body.classList.contains('dark-mode')) {
-            btn.innerText = '☀️';
-            localStorage.setItem('theme', 'dark');
-        } else {
-            btn.innerText = '🌙';
-            localStorage.setItem('theme', 'light');
+    function applyThemeUI(mode) {
+        const isDark = (mode === 'dark');
+        document.body.classList.toggle('dark-mode', isDark);
+        const btn = document.querySelector('#mainApp .theme-btn');
+        if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+        const loginBtn = document.getElementById('loginThemeBtn');
+        if (loginBtn) loginBtn.innerText = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+        try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+        if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+            try {
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'THEME_SYNC',
+                    theme: isDark ? 'dark' : 'light'
+                }));
+            } catch (e) {}
         }
     }
 
-    // Load saved theme
-    if (localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-        document.querySelector('.theme-btn').innerText = '☀️';
+    function setAppTheme(mode) {
+        applyThemeUI(mode === 'dark' ? 'dark' : 'light');
     }
+
+    function toggleTheme() {
+        const nextMode = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+        applyThemeUI(nextMode);
+    }
+
+    // Load saved theme
+    applyThemeUI(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
 
     // ==========================================
     // AUTHENTICATION & API LOGIC

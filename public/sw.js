@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rml-calculator-v123';
+const CACHE_NAME = 'rml-calculator-v124';
 const urlsToCache = [
   '/',
   '/index.html',
