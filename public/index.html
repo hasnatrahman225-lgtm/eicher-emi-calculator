@@ -185,6 +185,11 @@
             color: white;
         }
 
+        .btn-saved-forms {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+        }
+
         .btn-dashboard {
             background: linear-gradient(135deg, #2563eb, #3b82f6);
             color: white;
@@ -193,6 +198,42 @@
         .btn-logout {
             background: linear-gradient(135deg, #dc2626, #ef4444);
             color: white;
+        }
+
+        /* Dark Mode support for Saved Buyer Forms Modal */
+        body.dark-mode #savedBuyerFormsModal .card-box {
+            background: #1e293b !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #334155;
+        }
+        body.dark-mode #savedBuyerFormsModal h2,
+        body.dark-mode #savedBuyerFormsModal .sbf-title {
+            color: #f8fafc !important;
+        }
+        body.dark-mode #savedBuyerFormsModal .sbf-sub,
+        body.dark-mode #savedBuyerFormsModal .sbf-count-label {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode #savedBuyerFormsModal input {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #475569 !important;
+        }
+        body.dark-mode #savedBuyerFormsModal .sbf-table-wrap {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode #savedBuyerFormsModal table thead {
+            background: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode #savedBuyerFormsModal table th,
+        body.dark-mode #savedBuyerFormsModal table td {
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode #savedBuyerFormsModal tbody tr:hover {
+            background: #1e293b !important;
         }
 
         .pill-badge {
@@ -1288,6 +1329,11 @@
             <!-- Action Buttons Toolbar -->
             <div class="header-actions-bar">
                 <button class="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+                <button id="btnSavedBuyerForms" class="nav-pill-btn btn-saved-forms" style="display: none;" onclick="openSavedBuyerFormsModal()" title="Saved Buyer Forms & NID Archive">
+                    <span>📁</span>
+                    <span>Saved Forms</span>
+                    <span id="savedBuyerFormsCountBadge" class="pill-badge">0</span>
+                </button>
                 <button id="btnMyOffers" class="nav-pill-btn btn-offers" style="display: none;" onclick="openMyOffersModal()" title="Offer Letter">
                     <span>📋</span>
                     <span>Offer Letter</span>
@@ -1704,6 +1750,11 @@
         if (role === "Admin" && typeof fetchMyOffersCount === 'function') {
             fetchMyOffersCount();
         }
+        const btnSavedForms = document.getElementById("btnSavedBuyerForms");
+        if (btnSavedForms) btnSavedForms.style.display = "inline-flex";
+        if (typeof fetchSavedBuyerFormsCount === 'function') {
+            fetchSavedBuyerFormsCount();
+        }
         
         document.getElementById("loginOverlay").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
@@ -1824,6 +1875,11 @@
         currentUserArea = "";
         const btnMyOffers = document.getElementById("btnMyOffers");
         if (btnMyOffers) btnMyOffers.style.display = "none";
+        const btnSavedForms = document.getElementById("btnSavedBuyerForms");
+        if (btnSavedForms) btnSavedForms.style.display = "none";
+        const savedFormsBadge = document.getElementById("savedBuyerFormsCountBadge");
+        if (savedFormsBadge) savedFormsBadge.innerText = "0";
+        if (typeof currentSavedBuyerFormId !== 'undefined') currentSavedBuyerFormId = null;
         const btnOffer = document.getElementById("btnGenerateOfferLetter");
         if (btnOffer) btnOffer.style.display = "none";
         const cashEmiGroup = document.getElementById("cashEmiGroup");
@@ -3517,27 +3573,45 @@
 <div id="buyerFormModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; overflow-y: auto; padding: 20px; box-sizing: border-box;">
     <div style="background: white; max-width: 900px; margin: 0 auto; padding: 20px; border-radius: 8px; position: relative;" id="printableFormArea">
         <!-- TOP ACTION BAR (NO PRINT) -->
-        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <button type="button" onclick="printBuyerFormDoc()" style="background: #0f172a; color: white; border: none; padding: 9px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
-                    🖨️ Print / Save PDF
-                </button>
-                <button type="button" onclick="openNidScanModal()" style="background: #2563eb; color: white; border: none; padding: 9px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
-                    📷 Scan NID / TIN Certificate
-                </button>
-                <div style="display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
-                    <span style="font-weight: bold; font-size: 13px; color: #334155;">Deal Mode:</span>
-                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">
-                        <input type="radio" name="bfDealType" value="credit" id="bfTypeCredit" checked onchange="switchBfDealType('credit')"> Credit
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">
-                        <input type="radio" name="bfDealType" value="cash" id="bfTypeCash" onchange="switchBfDealType('cash')"> Cash
-                    </label>
+        <div class="no-print" style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" onclick="printBuyerFormDoc()" style="background: #0f172a; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                        🖨️ Print / Save PDF
+                    </button>
+                    <button type="button" id="btnSaveBuyerForm" onclick="saveBuyerFormToDb(false)" style="background: #059669; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                        💾 Save Form & NID
+                    </button>
+                    <button type="button" onclick="openNidScanModal()" style="background: #2563eb; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                        📷 Scan NID / TIN
+                    </button>
+                    <button type="button" id="btnLookupSavedCustomer" onclick="toggleBfCustomerLookup()" style="background: #7c3aed; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                        🪪 Load Saved NID
+                    </button>
+                    <div style="display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <span style="font-weight: bold; font-size: 12.5px; color: #334155;">Deal Mode:</span>
+                        <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12.5px; font-weight: 600;">
+                            <input type="radio" name="bfDealType" value="credit" id="bfTypeCredit" checked onchange="switchBfDealType('credit')"> Credit
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12.5px; font-weight: 600;">
+                            <input type="radio" name="bfDealType" value="cash" id="bfTypeCash" onchange="switchBfDealType('cash')"> Cash
+                        </label>
+                    </div>
                 </div>
+                <button type="button" onclick="closeBuyerForm()" style="background: #ef4444; color: white; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px;">
+                    ✕ Close
+                </button>
             </div>
-            <button type="button" onclick="closeBuyerForm()" style="background: #ef4444; color: white; border: none; padding: 9px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13.5px;">
-                ✕ Close
-            </button>
+            <div id="bfSaveStatusPill" style="display: none; margin-top: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;"></div>
+            <!-- QUICK LOAD SAVED CUSTOMER / NID PANEL (NO PRINT) -->
+            <div id="bfCustomerLookupPanel" style="display: none; margin-top: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
+                    <input type="text" id="bfCustomerLookupInput" oninput="debouncedBfLookupSearch()" placeholder="🔍 ক্রেতার নাম, মোবাইল বা NID নম্বর দিয়ে খুঁজুন..." style="flex: 1; min-width: 200px; padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px;">
+                    <button type="button" onclick="searchBfLookupCustomers()" style="background: #7c3aed; color: white; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12.5px;">খুঁজুন</button>
+                    <button type="button" onclick="toggleBfCustomerLookup(false)" style="background: #e2e8f0; color: #334155; border: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12.5px;">বন্ধ করুন</button>
+                </div>
+                <div id="bfCustomerLookupResults" style="max-height: 210px; overflow-y: auto; font-size: 12.5px; color: #334155;"></div>
+            </div>
         </div>
 
         <!-- FORM CONTENT -->
@@ -4199,6 +4273,9 @@
     function printBuyerFormDoc() {
         document.body.classList.remove('printing-offer-letter', 'printing-qr-poster');
         document.body.classList.add('printing-buyer-form');
+        if (typeof saveBuyerFormToDb === 'function') {
+            saveBuyerFormToDb(true).catch(err => console.warn('Auto-save buyer form skipped:', err));
+        }
         setTimeout(() => {
             window.print();
         }, 80);
@@ -4576,6 +4653,15 @@
                 switchBfDealType('credit');
             }
             
+            currentSavedBuyerFormId = null;
+            const bfLookupPanel = document.getElementById("bfCustomerLookupPanel");
+            if (bfLookupPanel) bfLookupPanel.style.display = "none";
+            const bfPill = document.getElementById("bfSaveStatusPill");
+            if (bfPill && bfPill.dataset.mode === 'saved') {
+                bfPill.style.display = "none";
+                bfPill.innerText = "";
+                bfPill.dataset.mode = "";
+            }
             document.getElementById("buyerFormModal").style.display = "block";
         } catch (err) {
             console.error("Error opening buyer form:", err);
@@ -6934,7 +7020,672 @@
             }, 800);
         }, 300);
     }
+
+    // ========================================================
+    // SAVED BUYER FORMS & SCANNED NID ARCHIVE (MONGODB)
+    // ========================================================
+    let currentSavedBuyerFormId = null;
+    let savedBuyerFormsCache = [];
+    let savedBuyerFormsCanViewAll = false;
+    let bfLookupSearchTimer = null;
+    let savedBuyerFormsSearchTimer = null;
+
+    function escapeBfHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function compressImageForDb(dataUrl, maxDim = 960, quality = 0.72) {
+        return new Promise((resolve) => {
+            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+                return resolve('');
+            }
+            const img = new Image();
+            img.onload = function() {
+                try {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', quality);
+                    resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+                } catch (e) {
+                    resolve(dataUrl);
+                }
+            };
+            img.onerror = function() { resolve(dataUrl); };
+            img.src = dataUrl;
+        });
+    }
+
+    function setBfStatusPill(text, mode = 'saved', isError = false) {
+        const pill = document.getElementById('bfSaveStatusPill');
+        if (!pill) return;
+        if (!text) {
+            pill.style.display = 'none';
+            pill.innerText = '';
+            pill.dataset.mode = '';
+            return;
+        }
+        pill.style.display = 'block';
+        pill.innerText = text;
+        pill.dataset.mode = mode;
+        if (isError) {
+            pill.style.background = '#fef2f2';
+            pill.style.color = '#991b1b';
+            pill.style.borderColor = '#fecaca';
+        } else if (mode === 'loaded' || mode === 'reused') {
+            pill.style.background = '#eef2ff';
+            pill.style.color = '#3730a3';
+            pill.style.borderColor = '#c7d2fe';
+        } else {
+            pill.style.background = '#ecfdf5';
+            pill.style.color = '#065f46';
+            pill.style.borderColor = '#a7f3d0';
+        }
+    }
+
+    function collectBuyerFormControls() {
+        const container = document.querySelector('#printableFormArea .buyer-form-content');
+        const controlValues = [];
+        const namedFields = {};
+        if (container) {
+            const controls = container.querySelectorAll('input, textarea, select');
+            controls.forEach((el, idx) => {
+                const tag = el.tagName.toLowerCase();
+                const type = tag === 'input' ? (el.type || 'text').toLowerCase() : tag;
+                const entry = {
+                    index: idx,
+                    id: el.id || '',
+                    type,
+                    value: el.value || '',
+                    checked: (type === 'checkbox' || type === 'radio') ? Boolean(el.checked) : false
+                };
+                controlValues.push(entry);
+                if (el.id) {
+                    namedFields[el.id] = (type === 'checkbox' || type === 'radio') ? entry.checked : entry.value;
+                }
+            });
+        }
+        const execEl = document.getElementById('bfExecInfo');
+        if (execEl) {
+            namedFields.__bfExecInfoText = execEl.innerText || '';
+        }
+        return { controlValues, namedFields };
+    }
+
+    function applyNidImagesToBuyerForm(record) {
+        const frontImgData = record && record.nidFrontImage ? record.nidFrontImage : '';
+        const backImgData = record && record.nidBackImage ? record.nidBackImage : '';
+
+        nidFrontBase64 = frontImgData || null;
+        nidBackBase64 = backImgData || null;
+        if (record && record.docType === 'tin') {
+            currentDocScanType = 'tin';
+        } else if (backImgData) {
+            currentDocScanType = 'two_sides';
+        } else {
+            currentDocScanType = 'single';
+        }
+
+        const fImg = document.getElementById('bfNidFrontImg');
+        const fPh = document.getElementById('bfNidFrontPlaceholder');
+        if (fImg && fPh) {
+            if (frontImgData) {
+                fImg.src = frontImgData;
+                fImg.style.display = 'block';
+                fPh.style.display = 'none';
+            } else {
+                fImg.src = '';
+                fImg.style.display = 'none';
+                fPh.style.display = 'block';
+            }
+        }
+
+        const bBox = document.getElementById('bfNidBackBox');
+        const bImg = document.getElementById('bfNidBackImg');
+        const bPh = document.getElementById('bfNidBackPlaceholder');
+        if (bBox && bImg && bPh) {
+            if (backImgData) {
+                bBox.style.display = 'flex';
+                bImg.src = backImgData;
+                bImg.style.display = 'block';
+                bPh.style.display = 'none';
+            } else {
+                bBox.style.display = 'none';
+                bImg.src = '';
+                bImg.style.display = 'none';
+                bPh.style.display = 'block';
+            }
+        }
+
+        const badge = document.getElementById('bfVerifiedBadge');
+        if (badge) {
+            if (record && record.verifiedBadge) {
+                badge.innerText = record.verifiedBadge;
+                badge.style.display = 'block';
+            } else if (frontImgData) {
+                badge.innerText = record && record.docType === 'tin' ? '✓ TIN Verified' : '✓ NID Verified';
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    }
+
+    function applyBuyerFormControls(record) {
+        const dealType = record.dealType === 'cash' ? 'cash' : 'credit';
+        const radioCredit = document.getElementById('bfTypeCredit');
+        const radioCash = document.getElementById('bfTypeCash');
+        if (dealType === 'cash') {
+            if (radioCash) radioCash.checked = true;
+        } else {
+            if (radioCredit) radioCredit.checked = true;
+        }
+        if (typeof switchBfDealType === 'function') {
+            switchBfDealType(dealType);
+        }
+
+        const container = document.querySelector('#printableFormArea .buyer-form-content');
+        if (container && Array.isArray(record.controlValues) && record.controlValues.length > 0) {
+            const controls = container.querySelectorAll('input, textarea, select');
+            record.controlValues.forEach((saved) => {
+                const el = controls[saved.index];
+                if (!el) return;
+                if (saved.id && el.id && saved.id !== el.id) return;
+                const tag = el.tagName.toLowerCase();
+                const type = tag === 'input' ? (el.type || 'text').toLowerCase() : tag;
+                if (type === 'checkbox' || type === 'radio') {
+                    el.checked = Boolean(saved.checked);
+                } else {
+                    el.value = saved.value != null ? saved.value : '';
+                }
+            });
+        }
+
+        if (record.namedFields && typeof record.namedFields === 'object') {
+            Object.entries(record.namedFields).forEach(([id, val]) => {
+                if (!id || id.startsWith('__')) return;
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.checked = Boolean(val);
+                } else {
+                    el.value = val != null ? val : '';
+                }
+            });
+            if (record.namedFields.__bfExecInfoText) {
+                const execEl = document.getElementById('bfExecInfo');
+                if (execEl) execEl.innerText = record.namedFields.__bfExecInfoText;
+            }
+        }
+    }
+
+    async function saveBuyerFormToDb(silent = false) {
+        if (!currentUserPhone) {
+            if (!silent) alert('দয়া করে আগে লগইন করুন।');
+            return false;
+        }
+
+        const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+        const custName = getVal('bfCustName');
+        const custPhone = getVal('bfCustPhone');
+        const custNid = getVal('bfCustNid');
+        const hasAnyData = Boolean(custName || custPhone || custNid || nidFrontBase64);
+
+        if (!hasAnyData) {
+            if (!silent) {
+                alert('সংরক্ষণ করার আগে কমপক্ষে ক্রেতার নাম, মোবাইল, NID নম্বর অথবা NID স্ক্যান ছবি দিন।');
+            }
+            return false;
+        }
+
+        const btn = document.getElementById('btnSaveBuyerForm');
+        const origLabel = btn ? btn.innerHTML : '';
+        if (btn && !silent) {
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Saving...';
+        }
+
+        try {
+            const [frontCompressed, backCompressed] = await Promise.all([
+                compressImageForDb(nidFrontBase64, 960, 0.72),
+                compressImageForDb(nidBackBase64, 960, 0.72)
+            ]);
+
+            const { controlValues, namedFields } = collectBuyerFormControls();
+            const badgeEl = document.getElementById('bfVerifiedBadge');
+            const verifiedBadge = (badgeEl && badgeEl.style.display !== 'none') ? badgeEl.innerText.trim() : '';
+            const pkgLabel = (document.getElementById('packageSelect') && document.getElementById('packageSelect').selectedIndex > 0)
+                ? document.getElementById('packageSelect').options[document.getElementById('packageSelect').selectedIndex].text
+                : '';
+
+            const payload = {
+                recordId: currentSavedBuyerFormId || null,
+                customerName: custName,
+                customerAc: getVal('bfCustAc'),
+                fatherOrWife: getVal('bfCustFather'),
+                proprietor: getVal('bfCustProprietor'),
+                motherName: getVal('bfCustMother'),
+                occupation: getVal('bfCustOccupation'),
+                presentAddr: getVal('bfCustPresentAddr'),
+                presentAddr2: getVal('bfCustPresentAddr2'),
+                permAddr: getVal('bfCustPermAddr'),
+                permAddr2: getVal('bfCustPermAddr2'),
+                customerPhone: custPhone,
+                nidNumber: custNid,
+                docType: currentDocScanType === 'tin' ? 'tin' : 'nid',
+                verifiedBadge,
+                nidFrontImage: frontCompressed,
+                nidBackImage: backCompressed,
+                salesUnit: getVal('bfSalesUnit'),
+                modelName: getVal('bfModel'),
+                quantity: getVal('bfQuantity'),
+                dealType: currentBfDealType === 'cash' ? 'cash' : 'credit',
+                finalTotal: getVal('bfFinalTotal'),
+                finalDp: getVal('bfFinalDp'),
+                emi: getVal('bfEmi'),
+                emiMonths: getVal('bfEmiMonths'),
+                packageLabel: pkgLabel,
+                namedFields,
+                controlValues,
+                calcSnapshot: globalCalcData || {},
+                createdByPhone: currentUserPhone,
+                createdByName: currentUserName || '',
+                createdByEmpId: currentUserEmpId || '',
+                createdByRole: userRole || '',
+                createdByArea: currentUserArea || ''
+            };
+
+            const res = await fetch('/api/buyer-forms/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Failed to save buyer form');
+            }
+
+            currentSavedBuyerFormId = data.record._id;
+            setBfStatusPill(`✓ ${data.updated ? 'Updated' : 'Saved'} (${data.record.recordNo}) — বায়ার ফর্ম ও NID ডাটাবেজে সংরক্ষিত`, 'saved');
+            fetchSavedBuyerFormsCount();
+            if (!silent && btn) {
+                btn.innerHTML = '✓ Saved!';
+                setTimeout(() => { btn.innerHTML = origLabel; }, 1600);
+            }
+            return true;
+        } catch (err) {
+            console.error('Save Buyer Form Error:', err);
+            if (!silent) {
+                setBfStatusPill(`⚠️ Save failed: ${err.message}`, 'saved', true);
+                alert('সংরক্ষণে সমস্যা হয়েছে: ' + err.message);
+            }
+            return false;
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                if (btn.innerHTML === '⏳ Saving...') btn.innerHTML = origLabel;
+            }
+        }
+    }
+
+    async function fetchSavedBuyerFormsCount() {
+        if (!currentUserPhone) return;
+        try {
+            const res = await fetch('/api/buyer-forms/list', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: currentUserPhone, search: '' })
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                const badge = document.getElementById('savedBuyerFormsCountBadge');
+                if (badge) badge.innerText = String(data.count || 0);
+            }
+        } catch (e) {
+            // Silent fail on badge count fetch
+        }
+    }
+
+    async function openSavedBuyerFormsModal() {
+        if (!currentUserPhone) {
+            alert('দয়া করে আগে লগইন করুন।');
+            return;
+        }
+        const modal = document.getElementById('savedBuyerFormsModal');
+        if (modal) modal.style.display = 'flex';
+        await loadSavedBuyerForms();
+    }
+
+    function closeSavedBuyerFormsModal() {
+        const modal = document.getElementById('savedBuyerFormsModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function debouncedSavedBuyerFormsSearch() {
+        clearTimeout(savedBuyerFormsSearchTimer);
+        savedBuyerFormsSearchTimer = setTimeout(() => loadSavedBuyerForms(), 280);
+    }
+
+    async function loadSavedBuyerForms() {
+        const tbody = document.getElementById('savedBuyerFormsTbody');
+        const searchVal = (document.getElementById('savedBuyerFormsSearchInput')?.value || '').trim();
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="9" style="padding: 24px; text-align: center; color: #64748b;">⏳ সংরক্ষিত ফর্ম লোড হচ্ছে...</td></tr>';
+        }
+        try {
+            const res = await fetch('/api/buyer-forms/list', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: currentUserPhone, search: searchVal })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Unable to load records');
+            }
+            savedBuyerFormsCache = data.records || [];
+            savedBuyerFormsCanViewAll = Boolean(data.canViewAll);
+
+            const sub = document.getElementById('savedBuyerFormsSubtitle');
+            if (sub) {
+                sub.innerText = savedBuyerFormsCanViewAll
+                    ? 'সকল সেলস টিমের সংরক্ষিত বায়ার ফর্ম ও স্ক্যান করা NID আর্কাইভ (MongoDB)'
+                    : 'আপনার তৈরিকৃত ও সংরক্ষিত বায়ার ফর্ম এবং NID আর্কাইভ (MongoDB)';
+            }
+            const countEl = document.getElementById('savedBuyerFormsFilteredCount');
+            if (countEl) countEl.innerText = String(savedBuyerFormsCache.length);
+            const badge = document.getElementById('savedBuyerFormsCountBadge');
+            if (badge && !searchVal) badge.innerText = String(data.count || 0);
+
+            renderSavedBuyerFormsTable(savedBuyerFormsCache);
+        } catch (err) {
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="9" style="padding: 22px; text-align: center; color: #ef4444;">❌ লোড করা যায়নি: ${escapeBfHtml(err.message)}</td></tr>`;
+            }
+        }
+    }
+
+    function renderSavedBuyerFormsTable(records) {
+        const tbody = document.getElementById('savedBuyerFormsTbody');
+        if (!tbody) return;
+        if (!records || records.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="padding: 28px; text-align: center; color: #64748b;">কোনো সংরক্ষিত বায়ার ফর্ম বা NID পাওয়া যায়নি।</td></tr>';
+            return;
+        }
+        tbody.innerHTML = records.map((rec, idx) => {
+            const dt = rec.updatedAt || rec.createdAt;
+            const dateStr = dt ? new Date(dt).toLocaleDateString('en-GB') : '—';
+            const nidBadge = rec.hasFrontImg
+                ? `<span style="display:inline-block; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700; background:#dcfce7; color:#166534;">🪪 ${rec.docType === 'tin' ? 'TIN' : (rec.hasBackImg ? 'Front+Back' : 'NID')} Saved</span>`
+                : `<span style="display:inline-block; padding:2px 7px; border-radius:999px; font-size:10.5px; background:#f1f5f9; color:#64748b;">No Photo</span>`;
+            const dealBadge = rec.dealType === 'cash'
+                ? '<span style="background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; font-size:10.5px; font-weight:700;">Cash</span>'
+                : '<span style="background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:4px; font-size:10.5px; font-weight:700;">Credit</span>';
+            const canDelete = (userRole === 'Admin' || rec.createdByPhone === currentUserPhone);
+            const creatorLine = rec.createdByName
+                ? `${escapeBfHtml(rec.createdByName)}<div style="font-size:10.5px;color:#64748b;">${escapeBfHtml(rec.createdByArea || rec.createdByPhone)}</div>`
+                : escapeBfHtml(rec.createdByPhone || '—');
+
+            return `
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 8px; text-align: center; border: 1px solid #cbd5e1;">${idx + 1}</td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1; white-space: nowrap;">
+                        <div style="font-weight: 700; color: #4f46e5;">${escapeBfHtml(rec.recordNo)}</div>
+                        <div style="font-size: 11px; color: #64748b;">${dateStr}</div>
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        <div style="font-weight: 700;">${escapeBfHtml(rec.customerName || '(Unnamed)')}</div>
+                        <div style="font-size: 11px; color: #64748b;">${escapeBfHtml(rec.fatherOrWife || rec.proprietor || rec.customerAc || '')}</div>
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1; white-space: nowrap;">${escapeBfHtml(rec.customerPhone || '—')}</td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        <div style="font-weight: 600;">${escapeBfHtml(rec.nidNumber || '—')}</div>
+                        <div style="margin-top: 3px;">${nidBadge}</div>
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">
+                        <div style="font-weight: 600;">${escapeBfHtml(rec.modelName || '—')}</div>
+                        <div style="font-size: 11px; color: #64748b;">${escapeBfHtml(rec.quantity || '')} ${dealBadge}</div>
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: 600;">
+                        <div>${escapeBfHtml(rec.finalTotal || '—')}</div>
+                        ${rec.emi && rec.dealType !== 'cash' ? `<div style="font-size: 11px; color: #64748b;">EMI: ${escapeBfHtml(rec.emi)}</div>` : ''}
+                    </td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1;">${creatorLine}</td>
+                    <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; white-space: nowrap;">
+                        <div style="display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;">
+                            <button type="button" onclick="openSavedBuyerFormById('${rec._id}')" style="background: #2563eb; color: white; border: none; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600;" title="সম্পূর্ণ ফর্ম ও NID খুলুন">📄 Open</button>
+                            <button type="button" onclick="reuseSavedCustomerById('${rec._id}')" style="background: #7c3aed; color: white; border: none; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600;" title="নতুন গাড়ির ফর্মে এই ক্রেতার তথ্য ও NID ব্যবহার করুন">🪪 Use NID</button>
+                            ${canDelete ? `<button type="button" onclick="deleteSavedBuyerForm('${rec._id}', '${escapeBfHtml(rec.recordNo)}')" style="background: #ef4444; color: white; border: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; font-size: 11.5px;" title="মুছুন">🗑️</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function openSavedBuyerFormById(id) {
+        try {
+            const res = await fetch(`/api/buyer-forms/${encodeURIComponent(id)}?phone=${encodeURIComponent(currentUserPhone)}`);
+            const data = await res.json();
+            if (!res.ok || !data.success || !data.record) {
+                throw new Error(data.error || 'Could not load saved form');
+            }
+            const record = data.record;
+            if (record.calcSnapshot && typeof record.calcSnapshot === 'object' && Object.keys(record.calcSnapshot).length > 0) {
+                globalCalcData = { ...record.calcSnapshot };
+            } else if (!globalCalcData || typeof globalCalcData !== 'object') {
+                globalCalcData = { price: 0, months: record.dealType === 'cash' ? 0 : 29, regCosts: {}, selectedRegOption: 'none' };
+            }
+
+            applyBuyerFormControls(record);
+            applyNidImagesToBuyerForm(record);
+            currentSavedBuyerFormId = record._id;
+            setBfStatusPill(`📂 Loaded Saved Form (${record.recordNo}) — এডিট করে Print বা Save করতে পারেন`, 'loaded');
+
+            const lookupPanel = document.getElementById('bfCustomerLookupPanel');
+            if (lookupPanel) lookupPanel.style.display = 'none';
+            closeSavedBuyerFormsModal();
+            document.getElementById('buyerFormModal').style.display = 'block';
+        } catch (err) {
+            alert('ফর্ম খুলতে সমস্যা হয়েছে: ' + err.message);
+        }
+    }
+
+    async function reuseSavedCustomerById(id) {
+        try {
+            const res = await fetch(`/api/buyer-forms/${encodeURIComponent(id)}?phone=${encodeURIComponent(currentUserPhone)}`);
+            const data = await res.json();
+            if (!res.ok || !data.success || !data.record) {
+                throw new Error(data.error || 'Could not load customer record');
+            }
+            const rec = data.record;
+            const customerFieldMap = {
+                bfCustName: rec.customerName || '',
+                bfCustAc: rec.customerAc || '',
+                bfCustFather: rec.fatherOrWife || '',
+                bfCustProprietor: rec.proprietor || '',
+                bfCustMother: rec.motherName || '',
+                bfCustOccupation: rec.occupation || '',
+                bfCustPresentAddr: rec.presentAddr || '',
+                bfCustPresentAddr2: rec.presentAddr2 || '',
+                bfCustPermAddr: rec.permAddr || '',
+                bfCustPermAddr2: rec.permAddr2 || '',
+                bfCustPhone: rec.customerPhone || '',
+                bfCustNid: rec.nidNumber || ''
+            };
+            Object.entries(customerFieldMap).forEach(([elId, val]) => {
+                const el = document.getElementById(elId);
+                if (el) el.value = val;
+            });
+
+            applyNidImagesToBuyerForm(rec);
+            setBfStatusPill(`🪪 Customer & NID reused from ${rec.recordNo} (${rec.customerName || 'Customer'})`, 'reused');
+
+            const lookupPanel = document.getElementById('bfCustomerLookupPanel');
+            if (lookupPanel) lookupPanel.style.display = 'none';
+
+            const wasArchiveOpen = document.getElementById('savedBuyerFormsModal')?.style.display === 'flex';
+            if (wasArchiveOpen) closeSavedBuyerFormsModal();
+
+            const buyerModal = document.getElementById('buyerFormModal');
+            if (buyerModal && buyerModal.style.display !== 'block') {
+                if (globalCalcData && globalCalcData.price) {
+                    openBuyerForm();
+                } else {
+                    alert(`✓ ক্রেতার তথ্য ও NID (${rec.customerName || rec.recordNo}) লোড করা হয়েছে!\n\nএখন ক্যালকুলেটরে গাড়ির মডেল সিলেক্ট করে হিসাব করার পর "Buyer Form" বাটনে চাপলেই এই তথ্য ও NID অটো বসে যাবে।`);
+                }
+            }
+        } catch (err) {
+            alert('ক্রেতার তথ্য লোড করতে সমস্যা হয়েছে: ' + err.message);
+        }
+    }
+
+    async function deleteSavedBuyerForm(id, recordNo) {
+        if (!confirm(`আপনি কি নিশ্চিতভাবে ${recordNo || 'এই বায়ার ফর্ম'} ও সংরক্ষিত NID ডিলিট করতে চান?`)) {
+            return;
+        }
+        try {
+            const res = await fetch(`/api/buyer-forms/${encodeURIComponent(id)}?phone=${encodeURIComponent(currentUserPhone)}`, {
+                method: 'DELETE'
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Delete failed');
+            }
+            if (currentSavedBuyerFormId === id) {
+                currentSavedBuyerFormId = null;
+                setBfStatusPill('');
+            }
+            await loadSavedBuyerForms();
+        } catch (err) {
+            alert('মুছতে সমস্যা হয়েছে: ' + err.message);
+        }
+    }
+
+    function toggleBfCustomerLookup(forceState) {
+        const panel = document.getElementById('bfCustomerLookupPanel');
+        if (!panel) return;
+        const shouldShow = typeof forceState === 'boolean' ? forceState : (panel.style.display === 'none' || !panel.style.display);
+        panel.style.display = shouldShow ? 'block' : 'none';
+        if (shouldShow) {
+            const inp = document.getElementById('bfCustomerLookupInput');
+            if (inp) inp.focus();
+            searchBfLookupCustomers();
+        }
+    }
+
+    function debouncedBfLookupSearch() {
+        clearTimeout(bfLookupSearchTimer);
+        bfLookupSearchTimer = setTimeout(() => searchBfLookupCustomers(), 260);
+    }
+
+    async function searchBfLookupCustomers() {
+        const resultsEl = document.getElementById('bfCustomerLookupResults');
+        if (!resultsEl || !currentUserPhone) return;
+        const q = (document.getElementById('bfCustomerLookupInput')?.value || '').trim();
+        resultsEl.innerHTML = '<div style="padding: 8px; color: #64748b;">⏳ খোঁজা হচ্ছে...</div>';
+        try {
+            const res = await fetch('/api/buyer-forms/lookup-customer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: currentUserPhone, query: q })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Lookup failed');
+            const list = data.records || [];
+            if (list.length === 0) {
+                resultsEl.innerHTML = '<div style="padding: 8px; color: #64748b;">কোনো সংরক্ষিত ক্রেতা বা NID পাওয়া যায়নি।</div>';
+                return;
+            }
+            resultsEl.innerHTML = list.map(rec => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; margin-bottom:5px; background:white; border:1px solid #cbd5e1; border-radius:6px;">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-weight:700; color:#0f172a;">${escapeBfHtml(rec.customerName || '(Unnamed)')} <span style="font-weight:500; color:#64748b; font-size:11.5px;">(${escapeBfHtml(rec.recordNo)})</span></div>
+                        <div style="font-size:11.5px; color:#475569;">📱 ${escapeBfHtml(rec.customerPhone || '—')} | 🪪 NID: ${escapeBfHtml(rec.nidNumber || '—')} ${rec.hasFrontImg ? '<span style="color:#16a34a;font-weight:700;">[Photo Saved]</span>' : ''}</div>
+                    </div>
+                    <button type="button" onclick="reuseSavedCustomerById('${rec._id}')" style="background:#7c3aed; color:white; border:none; padding:6px 10px; border-radius:5px; cursor:pointer; font-size:11.5px; font-weight:700; white-space:nowrap;">✓ Fill Customer & NID</button>
+                </div>
+            `).join('');
+        } catch (err) {
+            resultsEl.innerHTML = `<div style="padding: 8px; color: #ef4444;">❌ ${escapeBfHtml(err.message)}</div>`;
+        }
+    }
 </script>
+
+<!-- ========================================== -->
+<!-- SAVED BUYER FORMS & NID ARCHIVE MODAL -->
+<!-- ========================================== -->
+<div id="savedBuyerFormsModal" class="overlay" style="display: none; background: rgba(15, 23, 42, 0.85); z-index: 10000;">
+    <div class="card-box" style="max-width: 1180px; width: 96%; max-height: 94vh; display: flex; flex-direction: column; padding: 20px; border-radius: 12px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h2 class="sbf-title" style="margin: 0; font-size: 19px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                    📁 সংরক্ষিত বায়ার ফর্ম ও NID আর্কাইভ (Saved Buyer Forms & NIDs)
+                </h2>
+                <div id="savedBuyerFormsSubtitle" class="sbf-sub" style="font-size: 12.5px; color: #64748b; margin-top: 4px;">
+                    আপনার তৈরিকৃত ও সংরক্ষিত বায়ার ফর্ম এবং NID আর্কাইভ (MongoDB)
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button type="button" onclick="loadSavedBuyerForms()" style="background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">
+                    🔄 রিফ্রেশ
+                </button>
+                <button type="button" onclick="closeSavedBuyerFormsModal()" style="background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">
+                    ✕ বন্ধ করুন
+                </button>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+                <input type="text" id="savedBuyerFormsSearchInput" oninput="debouncedSavedBuyerFormsSearch()" placeholder="🔍 ক্রেতার নাম, মোবাইল, NID নম্বর, গাড়ির মডেল বা রেফারেন্স দিয়ে খুঁজুন..." style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+            </div>
+            <div class="sbf-count-label" style="font-size: 13px; font-weight: 600; color: #334155;">
+                মোট সংরক্ষিত: <span id="savedBuyerFormsFilteredCount" style="color: #7c3aed;">0</span> টি
+            </div>
+        </div>
+
+        <div class="sbf-table-wrap" style="flex: 1; overflow-y: auto; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; font-family: 'Segoe UI', Arial, sans-serif;">
+                <thead style="background: #f1f5f9; position: sticky; top: 0; z-index: 2; border-bottom: 2px solid #cbd5e1;">
+                    <tr>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 38px; text-align: center;">ক্র.</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 135px;">রেফ নং / তারিখ</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1;">ক্রেতার নাম</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 105px;">মোবাইল</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 135px;">NID / TIN</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1;">মডেল ও ধরন</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 105px; text-align: right;">ফাইনাল দাম</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1;">তৈরিকারী</th>
+                        <th style="padding: 9px 8px; border: 1px solid #cbd5e1; width: 195px; text-align: center;">অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="savedBuyerFormsTbody">
+                    <tr><td colspan="9" style="padding: 24px; text-align: center; color: #64748b;">লোড হচ্ছে...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
 <!-- ========================================== -->
 <!-- APP QR CODE MODAL & DOWNLOADER -->

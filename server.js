@@ -1086,6 +1086,261 @@ app.delete('/api/models/:name', async (req, res) => {
     }
 });
 
+// ==========================================
+// BUYER FORM & NID PRESERVATION ARCHIVE API
+// ==========================================
+const buyerFormRecordSchema = new mongoose.Schema({
+    recordNo: { type: String, required: true, unique: true, index: true },
+    customerName: { type: String, default: '', index: true },
+    customerAc: { type: String, default: '' },
+    fatherOrWife: { type: String, default: '' },
+    proprietor: { type: String, default: '' },
+    motherName: { type: String, default: '' },
+    occupation: { type: String, default: '' },
+    presentAddr: { type: String, default: '' },
+    presentAddr2: { type: String, default: '' },
+    permAddr: { type: String, default: '' },
+    permAddr2: { type: String, default: '' },
+    customerPhone: { type: String, default: '', index: true },
+    nidNumber: { type: String, default: '', index: true },
+    docType: { type: String, default: 'nid' }, // 'nid' or 'tin'
+    verifiedBadge: { type: String, default: '' },
+    nidFrontImage: { type: String, default: '' },
+    nidBackImage: { type: String, default: '' },
+    hasFrontImg: { type: Boolean, default: false },
+    hasBackImg: { type: Boolean, default: false },
+    salesUnit: { type: String, default: '' },
+    modelName: { type: String, default: '', index: true },
+    quantity: { type: String, default: '1' },
+    dealType: { type: String, default: 'credit' },
+    finalTotal: { type: String, default: '' },
+    finalDp: { type: String, default: '' },
+    emi: { type: String, default: '' },
+    emiMonths: { type: String, default: '' },
+    packageLabel: { type: String, default: '' },
+    namedFields: { type: mongoose.Schema.Types.Mixed, default: {} },
+    controlValues: { type: Array, default: [] },
+    calcSnapshot: { type: mongoose.Schema.Types.Mixed, default: {} },
+    createdByPhone: { type: String, required: true, index: true },
+    createdByName: { type: String, default: '' },
+    createdByEmpId: { type: String, default: '' },
+    createdByRole: { type: String, default: '' },
+    createdByArea: { type: String, default: '' },
+    createdAt: { type: Date, default: Date.now, index: true },
+    updatedAt: { type: Date, default: Date.now }
+});
+
+const BuyerFormRecord = mongoose.models.BuyerFormRecord || mongoose.model('BuyerFormRecord', buyerFormRecordSchema);
+
+function escapeRegexForQuery(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildBuyerFormSearchFilter(search) {
+    const q = String(search || '').trim();
+    if (!q) return null;
+    const rx = new RegExp(escapeRegexForQuery(q), 'i');
+    return {
+        $or: [
+            { customerName: rx },
+            { customerPhone: rx },
+            { nidNumber: rx },
+            { customerAc: rx },
+            { modelName: rx },
+            { recordNo: rx },
+            { createdByName: rx },
+            { createdByPhone: rx }
+        ]
+    };
+}
+
+// Save or Update Buyer Form + Scanned NID
+app.post('/api/buyer-forms/save', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const userPhone = String(body.createdByPhone || '').trim();
+        if (!userPhone) {
+            return res.status(400).json({ success: false, error: 'User phone required' });
+        }
+        const user = await User.findOne({ phone: userPhone });
+        if (!user) {
+            return res.status(403).json({ success: false, error: 'Unauthorized user' });
+        }
+
+        const frontImg = typeof body.nidFrontImage === 'string' ? body.nidFrontImage : '';
+        const backImg = typeof body.nidBackImage === 'string' ? body.nidBackImage : '';
+
+        const payload = {
+            customerName: String(body.customerName || '').trim(),
+            customerAc: String(body.customerAc || '').trim(),
+            fatherOrWife: String(body.fatherOrWife || '').trim(),
+            proprietor: String(body.proprietor || '').trim(),
+            motherName: String(body.motherName || '').trim(),
+            occupation: String(body.occupation || '').trim(),
+            presentAddr: String(body.presentAddr || '').trim(),
+            presentAddr2: String(body.presentAddr2 || '').trim(),
+            permAddr: String(body.permAddr || '').trim(),
+            permAddr2: String(body.permAddr2 || '').trim(),
+            customerPhone: String(body.customerPhone || '').trim(),
+            nidNumber: String(body.nidNumber || '').trim(),
+            docType: body.docType === 'tin' ? 'tin' : 'nid',
+            verifiedBadge: String(body.verifiedBadge || '').trim(),
+            nidFrontImage: frontImg,
+            nidBackImage: backImg,
+            hasFrontImg: Boolean(frontImg && frontImg.startsWith('data:image')),
+            hasBackImg: Boolean(backImg && backImg.startsWith('data:image')),
+            salesUnit: String(body.salesUnit || '').trim(),
+            modelName: String(body.modelName || '').trim(),
+            quantity: String(body.quantity || '1').trim(),
+            dealType: body.dealType === 'cash' ? 'cash' : 'credit',
+            finalTotal: String(body.finalTotal || '').trim(),
+            finalDp: String(body.finalDp || '').trim(),
+            emi: String(body.emi || '').trim(),
+            emiMonths: String(body.emiMonths || '').trim(),
+            packageLabel: String(body.packageLabel || '').trim(),
+            namedFields: body.namedFields && typeof body.namedFields === 'object' ? body.namedFields : {},
+            controlValues: Array.isArray(body.controlValues) ? body.controlValues : [],
+            calcSnapshot: body.calcSnapshot && typeof body.calcSnapshot === 'object' ? body.calcSnapshot : {},
+            updatedAt: new Date()
+        };
+
+        if (!payload.customerName && !payload.nidNumber && !payload.hasFrontImg && !payload.customerPhone) {
+            return res.status(400).json({ success: false, error: 'কমপক্ষে ক্রেতার নাম, ফোন, NID অথবা স্ক্যান ছবি দিন' });
+        }
+
+        if (body.recordId) {
+            const existing = await BuyerFormRecord.findById(body.recordId);
+            if (existing) {
+                if (existing.createdByPhone !== userPhone && user.role !== 'Admin') {
+                    return res.status(403).json({ success: false, error: 'এই ফর্ম আপডেট করার অনুমতি নেই' });
+                }
+                Object.assign(existing, payload);
+                await existing.save();
+                const summary = existing.toObject();
+                delete summary.nidFrontImage;
+                delete summary.nidBackImage;
+                return res.json({ success: true, updated: true, record: summary });
+            }
+        }
+
+        const now = new Date();
+        const dateTag = now.toISOString().slice(0, 10).replace(/-/g, '');
+        const randTag = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const recordNo = `BF-${dateTag}-${randTag}`;
+
+        const created = await BuyerFormRecord.create({
+            recordNo,
+            ...payload,
+            createdByPhone: userPhone,
+            createdByName: String(body.createdByName || user.name || '').trim(),
+            createdByEmpId: String(body.createdByEmpId || user.empId || '').trim(),
+            createdByRole: String(body.createdByRole || user.role || '').trim(),
+            createdByArea: String(body.createdByArea || user.areaName || '').trim(),
+            createdAt: now
+        });
+
+        const summary = created.toObject();
+        delete summary.nidFrontImage;
+        delete summary.nidBackImage;
+        res.json({ success: true, updated: false, record: summary });
+    } catch (err) {
+        console.error('Save Buyer Form Error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// List Saved Buyer Forms (without heavy base64 images)
+app.post('/api/buyer-forms/list', async (req, res) => {
+    try {
+        const { phone, search } = req.body || {};
+        if (!phone) return res.status(400).json({ success: false, error: 'Phone required' });
+        const user = await User.findOne({ phone: String(phone).trim() });
+        if (!user) return res.status(403).json({ success: false, error: 'Unauthorized user' });
+
+        const canViewAll = user.role === 'Admin' || user.role === 'Division';
+        const baseFilter = canViewAll ? {} : { createdByPhone: user.phone };
+        const searchFilter = buildBuyerFormSearchFilter(search);
+        const query = searchFilter ? { $and: [baseFilter, searchFilter] } : baseFilter;
+
+        const records = await BuyerFormRecord.find(query)
+            .select('-nidFrontImage -nidBackImage -controlValues -namedFields -calcSnapshot')
+            .sort({ updatedAt: -1 })
+            .limit(200);
+
+        res.json({ success: true, canViewAll, count: records.length, records });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Lookup Saved Customers + NIDs for 1-click Autofill inside Buyer Form
+app.post('/api/buyer-forms/lookup-customer', async (req, res) => {
+    try {
+        const { phone, query } = req.body || {};
+        if (!phone) return res.status(400).json({ success: false, error: 'Phone required' });
+        const user = await User.findOne({ phone: String(phone).trim() });
+        if (!user) return res.status(403).json({ success: false, error: 'Unauthorized user' });
+
+        const canViewAll = user.role === 'Admin' || user.role === 'Division';
+        const baseFilter = canViewAll ? {} : { createdByPhone: user.phone };
+        const searchFilter = buildBuyerFormSearchFilter(query);
+        const filter = searchFilter ? { $and: [baseFilter, searchFilter] } : baseFilter;
+
+        const records = await BuyerFormRecord.find(filter)
+            .select('recordNo customerName customerAc fatherOrWife proprietor motherName occupation presentAddr presentAddr2 permAddr permAddr2 customerPhone nidNumber docType verifiedBadge hasFrontImg hasBackImg modelName createdByName updatedAt')
+            .sort({ updatedAt: -1 })
+            .limit(25);
+
+        res.json({ success: true, records });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Fetch Single Saved Buyer Form (including compressed NID images & all fields)
+app.get('/api/buyer-forms/:id', async (req, res) => {
+    try {
+        const phone = String(req.query.phone || '').trim();
+        if (!phone) return res.status(400).json({ success: false, error: 'Phone required' });
+        const user = await User.findOne({ phone });
+        if (!user) return res.status(403).json({ success: false, error: 'Unauthorized user' });
+
+        const record = await BuyerFormRecord.findById(req.params.id);
+        if (!record) return res.status(404).json({ success: false, error: 'Saved form not found' });
+
+        const canViewAll = user.role === 'Admin' || user.role === 'Division';
+        if (!canViewAll && record.createdByPhone !== user.phone) {
+            return res.status(403).json({ success: false, error: 'Permission denied' });
+        }
+
+        res.json({ success: true, record });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Delete Saved Buyer Form
+app.delete('/api/buyer-forms/:id', async (req, res) => {
+    try {
+        const phone = String(req.query.phone || (req.body && req.body.phone) || '').trim();
+        if (!phone) return res.status(400).json({ success: false, error: 'Phone required' });
+        const user = await User.findOne({ phone });
+        if (!user) return res.status(403).json({ success: false, error: 'Unauthorized user' });
+
+        const record = await BuyerFormRecord.findById(req.params.id);
+        if (!record) return res.status(404).json({ success: false, error: 'Saved form not found' });
+
+        if (user.role !== 'Admin' && record.createdByPhone !== user.phone) {
+            return res.status(403).json({ success: false, error: 'শুধু Admin অথবা ফর্ম প্রস্তুতকারক মুছতে পারবেন' });
+        }
+
+        await BuyerFormRecord.deleteOne({ _id: record._id });
+        res.json({ success: true, message: 'Buyer form deleted' });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // SPA Fallback: Serve index.html for non-API GET requests
 app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) {
